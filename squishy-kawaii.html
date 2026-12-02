@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Squishy Kawaii 💗</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #fdf2f8 0%, #fce7f3 50%, #fbcfe8 100%);
+            font-family: 'Outfit', sans-serif;
+        }
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+            padding: 2rem;
+        }
+        h1 {
+            color: #be185d;
+            font-size: clamp(1.5rem, 5vw, 2.5rem);
+            font-weight: 700;
+            text-align: center;
+        }
+        .squishy-wrapper {
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .squishy-wrapper:active svg {
+            animation: squish 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .squishy-wrapper.squished svg {
+            animation: squish 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes squish {
+            0% { transform: scale(1, 1); }
+            40% { transform: scale(1.18, 0.75); }
+            60% { transform: scale(0.95, 1.08); }
+            80% { transform: scale(1.03, 0.98); }
+            100% { transform: scale(1, 1); }
+        }
+        .hint {
+            color: #be185d;
+            font-size: 0.95rem;
+            opacity: 0.8;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <h1>Squishy Kawaii 💗</h1>
+
+        <div class="squishy-wrapper" id="squishy" role="button" tabindex="0" aria-label="Squishy kawaii rosa - clicca per schiacciarlo">
+            <svg viewBox="0 0 750 600" width="100%" max-width="400px" height="auto" xmlns="http://www.w3.org/2000/svg">
+                <!-- Definizioni -->
+                <defs>
+                    <!-- Gradiente radiale corpo -->
+                    <radialGradient id="bodyGradient" cx="35%" cy="30%" r="70%" fx="35%" fy="30%">
+                        <stop offset="0%" stop-color="#F06A9A"/>
+                        <stop offset="100%" stop-color="#D94A7E"/>
+                    </radialGradient>
+                    <!-- Gradiente per la pizzicatura in cima -->
+                    <radialGradient id="pinchGradient" cx="50%" cy="0%" r="60%">
+                        <stop offset="0%" stop-color="#F06A9A"/>
+                        <stop offset="100%" stop-color="#D94A7E"/>
+                    </radialGradient>
+                    <!-- Ombra sfocata -->
+                    <filter id="shadowBlur" x="-20%" y="-20%" width="140%" height="140%">
+                        <feGaussianBlur in="SourceAlpha" stdDeviation="10" result="blur"/>
+                        <feFlood flood-color="#c4b5bd" flood-opacity="0.25" result="flood"/>
+                        <feComposite in="flood" in2="blur" operator="in" result="shadow"/>
+                        <feMerge>
+                            <feMergeNode in="shadow"/>
+                            <feMergeNode in="SourceGraphic"/>
+                        </feMerge>
+                    </filter>
+                    <!-- Leggero blur per la forma corpo per ammorbidire -->
+                    <filter id="softEdge" x="-5%" y="-5%" width="110%" height="110%">
+                        <feGaussianBlur in="SourceGraphic" stdDeviation="0.8" result="blur"/>
+                        <feComposite in="blur" in2="SourceGraphic" operator="over"/>
+                    </filter>
+                </defs>
+
+                <!-- Ombra morbida sotto il corpo -->
+                <ellipse cx="375" cy="548" rx="275" ry="18" fill="#c4b5bd" opacity="0.25" style="filter: blur(10px);"/>
+
+                <!-- CORPO PRINCIPALE - forma a panino baozi/mochi -->
+                <!-- Base: ellisse larga in basso, più stretta in alto, con pizzicatura in cima -->
+                <path id="bodyShape"
+                    d="
+                        M 50,380
+                        Q 50,200  180,120
+                        Q 300,60   360,75
+                        Q 375,55   375,75
+                        Q 375,55   390,75
+                        Q 450,60   570,120
+                        Q 700,200  700,380
+                        Q 700,510  580,535
+                        Q 375,545  170,535
+                        Q 50,510   50,380
+                        Z
+                    "
+                    fill="url(#bodyGradient)"
+                    style="filter: url(#softEdge);"
+                />
+
+                <!-- Pizzicatura/piega in cima (due piccole gobbe con incavo) -->
+                <path
+                    d="
+                        M 335,82
+                        Q 345,65  360,72
+                        Q 370,78  375,72
+                        Q 380,78  390,72
+                        Q 405,65  415,82
+                    "
+                    fill="url(#pinchGradient)"
+                    stroke="#D94A7E"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    style="filter: url(#softEdge);"
+                />
+
+                <!-- Linea sottile per definire l'incavo centrale della pizzicatura -->
+                <path
+                    d="M 370,78 Q 375,72 380,78"
+                    fill="none"
+                    stroke="#D94A7E"
+                    stroke-width="1.2"
+                    stroke-linecap="round"
+                    opacity="0.6"
+                />
+
+                <!-- VISO (nella metà inferiore, centrato ~x=375) -->
+
+                <!-- Guance - tre trattini obliqui per lato -->
+                <!-- Guancia sinistra (intorno a 222, 432) -->
+                <g stroke="#E0503A" stroke-width="4" stroke-linecap="round">
+                    <line x1="208" y1="442" x2="220" y2="428"/>
+                    <line x1="218" y1="440" x2="230" y2="426"/>
+                    <line x1="228" y1="438" x2="240" y2="424"/>
+                </g>
+
+                <!-- Guancia destra (intorno a 510, 410) -->
+                <g stroke="#E0503A" stroke-width="4" stroke-linecap="round">
+                    <line x1="496" y1="420" x2="508" y2="406"/>
+                    <line x1="506" y1="418" x2="518" y2="404"/>
+                    <line x1="516" y1="416" x2="528" y2="402"/>
+                </g>
+
+                <!-- Occhio SINISTRO - ellisse nera centro (265, 390), raggio ~32 -->
+                <ellipse cx="265" cy="390" rx="32" ry="32" fill="#1a1a2e"/>
+                <!-- Riflessi occhio sinistro -->
+                <ellipse cx="248" cy="373" rx="10" ry="10" fill="white"/>
+                <ellipse cx="280" cy="404" rx="5" ry="5" fill="white" opacity="0.9"/>
+
+                <!-- Occhio DESTRO - ellisse nera centro (463, 375), raggio ~32 (leggermente più alto) -->
+                <ellipse cx="463" cy="375" rx="32" ry="32" fill="#1a1a2e"/>
+                <!-- Riflessi occhio destro -->
+                <ellipse cx="446" cy="358" rx="10" ry="10" fill="white"/>
+                <ellipse cx="478" cy="389" rx="5" ry="5" fill="white" opacity="0.9"/>
+
+                <!-- Bocca - piccolo sorriso a "u" nero, spessore ~5px, larghezza ~55px, centro (363, 415) -->
+                <path
+                    d="M 335,415 Q 363,435 391,415"
+                    fill="none"
+                    stroke="#1a1a2e"
+                    stroke-width="5"
+                    stroke-linecap="round"
+                />
+            </svg>
+        </div>
+
+        <p class="hint">Tocca o clicca per schiacciarlo! 💗</p>
+    </div>
+
+    <script>
+        const squishy = document.getElementById('squishy');
+
+        // Click/tap handler
+        function triggerSquish(e) {
+            // Evita doppio trigger su touch + click
+            if (e.detail > 1) return;
+
+            squishy.classList.add('squished');
+
+            // Rimuovi la classe dopo l'animazione
+            setTimeout(() => {
+                squishy.classList.remove('squished');
+            }, 450);
+        }
+
+        // Mouse click
+        squishy.addEventListener('click', triggerSquish);
+
+        // Touch per mobile
+        squishy.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            triggerSquish(e);
+        }, { passive: false });
+
+        // Keyboard accessibility
+        squishy.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                triggerSquish(e);
+            }
+        });
+
+        // Haptic feedback se disponibile (mobile)
+        if ('vibrate' in navigator) {
+            squishy.addEventListener('click', () => navigator.vibrate(30));
+            squishy.addEventListener('touchstart', () => navigator.vibrate(30), { passive: true });
+        }
+    </script>
+</body>
+</html>
