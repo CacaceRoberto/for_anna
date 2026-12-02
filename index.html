@@ -69,7 +69,7 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            overflow: hidden;
+            overflow: auto; /* Allow scrolling when content grows */
             position: relative;
         }
 
@@ -88,7 +88,7 @@
         .orb-2 { width: 300px; height: 300px; background: var(--success); bottom: -150px; right: -150px; opacity: 0.1; animation-delay: -4s; }
         .orb-3 { width: 200px; height: 200px; background: #fbbf24; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0.05; animation-delay: -2s; animation-duration: 12s; }
 
-        .container { position: relative; z-index: 10; text-align: center; padding: 2rem; max-width: 500px; width: 100%; }
+        .container { position: relative; z-index: 10; text-align: center; padding: 2rem; padding-bottom: 4rem; max-width: 500px; width: 100%; }
 
         /* ===== GAME SELECTION SCREEN ===== */
         .selection-screen { animation: fade-in-up 0.8s ease-out; }
@@ -112,6 +112,10 @@
         .game-tag { background: rgba(232, 121, 249, 0.15); color: var(--accent); padding: 4px 12px; border-radius: 20px; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; font-family: 'Space Grotesk', sans-serif; }
 
         .selection-hint { font-size: 0.85rem; color: var(--fg-muted); font-weight: 300; animation: fade-in-up 0.8s ease-out 0.6s both; }
+
+        .dedications-btn { margin-top: 2rem; padding: 14px 28px; background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dim) 100%); border: none; border-radius: 14px; color: white; font-family: 'Outfit', sans-serif; font-size: 1rem; font-weight: 600; cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease; animation: fade-in-up 0.8s ease-out 0.8s both; display: inline-block; }
+        .dedications-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px -5px var(--accent-glow); }
+        .dedications-btn:focus-visible { outline: 2px solid var(--success); outline-offset: 3px; }
 
         /* ===== GAME SCREEN ===== */
         .game-screen { display: none; animation: fade-in-up 0.5s ease-out; }
@@ -185,8 +189,9 @@
         .special-note { font-size: 1rem !important; color: var(--fg-muted) !important; font-style: italic; }
 
         /* Dedication modal */
-        .dedication-modal .dedication-text { font-size: 1.4rem; line-height: 1.8; color: var(--fg); font-style: italic; margin: 1.5rem 0; padding: 1.5rem; background: rgba(232, 121, 249, 0.1); border-radius: 16px; border: 1px solid var(--accent-glow); white-space: pre-wrap; }
-        .dedication-modal .special-icon { font-size: 5rem; }
+        .dedication-modal { max-height: 85vh; }
+        .dedication-modal .dedication-text { font-size: 1.25rem; line-height: 1.7; color: var(--fg); font-style: italic; margin: 1rem 0; padding: 1.25rem; background: rgba(232, 121, 249, 0.1); border-radius: 16px; border: 1px solid var(--accent-glow); white-space: pre-wrap; max-height: 50vh; overflow-y: auto; }
+        .dedication-modal .special-icon { font-size: 4.5rem; }
 
         /* Game over overlay */
         .game-over-overlay { position: absolute; inset: 0; background: rgba(10, 10, 15, 0.95); backdrop-filter: blur(10px); border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5rem; z-index: 20; opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0.3s ease; padding: 2rem; }
@@ -259,6 +264,10 @@
                     </div>
                 </button>
             </div>
+
+            <button class="dedications-btn" id="viewDedicationsBtn" style="display: none;">
+                💌 Dediche sbloccate
+            </button>
 
             <p class="selection-hint"><kbd>Konami</kbd> (<kbd>↑↑↓↓←→←→BA</kbd>) per un segreto ovunque 💖</p>
         </div>
@@ -372,6 +381,12 @@
             "Quasi al traguardo, ci siamo quasi... 🏁👀",           // 19
             "VENTI! 🎉 Ecco la mia dedica per te... 💌"             // 20 - dedication (stardust only)
         ];
+
+        // Custom dedication for level 20
+        const FINAL_DEDICATION = `Ti ho conosciuto per puro caso, ma devo dire che è stato un bellissimo caso,
+si posso sembrare sdolcinato, ma in realta io ti trovo bellissima e hai un sorriso magnifico, ti trovo piccola
+sei curiosa, anche se sei stronzetta sei molto dolce e carina quando lo fai, mi fa morire il tuo accento veneto, lo trovo super divertente,
+non che io lo stia prendendo in giro ma è molto bello, tu e tutte le tue smorfie mi fanno ridere ed è bello far chiamata con te`;
 
         const CATCH_LEVEL_MESSAGES = [
             "",                                                     // 1
@@ -487,6 +502,34 @@
             });
         }
 
+        // ===== DEDICATIONS STORAGE =====
+        const DEDICATIONS_KEY = 'annas_dedications';
+        const DEDICATIONS_TIMESTAMP_KEY = 'annas_dedications_timestamp';
+
+        function getUnlockedDedications() {
+            try {
+                const stored = localStorage.getItem(DEDICATIONS_KEY);
+                return stored ? JSON.parse(stored) : [];
+            } catch {
+                return [];
+            }
+        }
+
+        function saveDedication(dedication) {
+            const unlocked = getUnlockedDedications();
+            const exists = unlocked.some(d => d.id === dedication.id);
+            if (!exists) {
+                unlocked.push(dedication);
+                localStorage.setItem(DEDICATIONS_KEY, JSON.stringify(unlocked));
+                localStorage.setItem(DEDICATIONS_TIMESTAMP_KEY, Date.now().toString());
+            }
+            return unlocked;
+        }
+
+        function hasUnlockedDedications() {
+            return getUnlockedDedications().length > 0;
+        }
+
         function showLevelUpMessage(lvl, isCatchGame = false) {
             const msg = isCatchGame ? (CATCH_LEVEL_MESSAGES[lvl - 1] || `Livello ${lvl}! 🌟`) : (LEVEL_MESSAGES[lvl - 1] || `Livello ${lvl}! 🌟`);
             const toast = document.createElement('div');
@@ -580,13 +623,27 @@
         }
 
         function showDedicationPopup() {
+            // Pause the game
+            if (currentGame === 'stardust') sdPaused = true;
+            else if (currentGame === 'catch') chPaused = true;
+
+            // Save dedication to localStorage
+            const dedication = {
+                id: 'final_dedication',
+                title: 'Livello 20 - La dedica finale 💌',
+                text: FINAL_DEDICATION,
+                unlockedAt: Date.now(),
+                game: currentGame
+            };
+            saveDedication(dedication);
+
             const overlay = document.createElement('div');
             overlay.className = 'special-overlay';
             overlay.innerHTML = `
                 <div class="special-modal dedication-modal">
                     <div class="special-icon">💌</div>
                     <h3>LIVELLO 20! 🎉</h3>
-                    <p class="dedication-text">${LEVEL_MESSAGES[19]}</p>
+                    <p class="dedication-text">${FINAL_DEDICATION}</p>
                     <button class="special-btn yes" id="closeDedication">Chiudi 💖</button>
                 </div>
             `;
@@ -595,6 +652,9 @@
             document.getElementById('closeDedication').onclick = () => {
                 overlay.classList.remove('show');
                 setTimeout(() => overlay.remove(), 400);
+                // Resume the game
+                if (currentGame === 'stardust') sdPaused = false;
+                else if (currentGame === 'catch') chPaused = false;
             };
         }
 
@@ -659,9 +719,69 @@
         modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('active'); });
         document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('active')) modal.classList.remove('active'); });
 
+        // ===== DEDICATIONS VIEWER =====
+        function showDedicationsViewer() {
+            const unlocked = getUnlockedDedications();
+            if (unlocked.length === 0) return;
+
+            // Pause game if in one
+            if (currentGame === 'stardust') sdPaused = true;
+            else if (currentGame === 'catch') chPaused = true;
+
+            // Sort by unlock time (newest first)
+            unlocked.sort((a, b) => b.unlockedAt - a.unlockedAt);
+
+            const isMobile = window.innerWidth <= 480;
+            const modalWidth = isMobile ? '95vw' : '500px';
+            const modalHeight = isMobile ? '90vh' : '80vh';
+            const titleSize = isMobile ? '1.5rem' : '2rem';
+            const textSize = isMobile ? '1rem' : '1.1rem';
+            const padding = isMobile ? '1rem' : '1.25rem';
+
+            const overlay = document.createElement('div');
+            overlay.className = 'special-overlay';
+            overlay.innerHTML = `
+                <div class="special-modal" style="max-width: ${modalWidth}; max-height: ${modalHeight}; overflow-y: auto; padding: 2rem ${padding};">
+                    <div class="special-icon" style="font-size: ${isMobile ? '3rem' : '4rem'}; margin-bottom: 0.75rem;">💌</div>
+                    <h3 style="font-size: ${titleSize};">Dediche sbloccate 💖</h3>
+                    <p style="font-size: ${isMobile ? '0.9rem' : '1rem'}; color: var(--fg-muted); margin-bottom: 1.25rem;">${unlocked.length} dedica${unlocked.length !== 1 ? 'e' : ''} salvata${unlocked.length !== 1 ? 'e' : ''}</p>
+                    <div id="dedicationsList" style="display: flex; flex-direction: column; gap: 0.75rem; text-align: left; max-height: ${isMobile ? '65vh' : '60vh'}; overflow-y: auto; padding-right: ${isMobile ? '0' : '0.5rem'};">
+                        ${unlocked.map(d => `
+                            <div style="background: rgba(232, 121, 249, 0.08); border: 1px solid var(--accent-glow); border-radius: 16px; padding: ${padding};">
+                                <div style="font-family: 'Space Grotesk', sans-serif; font-size: ${isMobile ? '1rem' : '1.1rem'}; font-weight: 700; color: var(--accent); margin-bottom: 0.5rem;">${d.title}</div>
+                                <div style="font-size: ${textSize}; line-height: 1.7; color: var(--fg); font-style: italic; white-space: pre-wrap;">${d.text}</div>
+                                <div style="font-size: ${isMobile ? '0.7rem' : '0.75rem'}; color: var(--fg-muted); margin-top: 0.5rem; font-family: 'Space Grotesk', sans-serif;">
+                                    Sbloccata il ${new Date(d.unlockedAt).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <button class="special-btn yes" id="closeDedicationsViewer" style="margin-top: 1.25rem; width: ${isMobile ? '100%' : 'auto'};">Chiudi 💖</button>
+                </div>
+            `;
+            document.body.appendChild(overlay);
+            requestAnimationFrame(() => overlay.classList.add('show'));
+            document.getElementById('closeDedicationsViewer').onclick = () => {
+                overlay.classList.remove('show');
+                setTimeout(() => overlay.remove(), 400);
+                // Resume game if it was paused
+                if (currentGame === 'stardust') sdPaused = false;
+                else if (currentGame === 'catch') chPaused = false;
+            };
+            overlay.addEventListener('click', e => { if (e.target === overlay) document.getElementById('closeDedicationsViewer').click(); });
+        }
+
+        function updateDedicationsButton() {
+            const btn = document.getElementById('viewDedicationsBtn');
+            if (btn) {
+                btn.style.display = hasUnlockedDedications() ? 'inline-block' : 'none';
+            }
+        }
+
         // ===== NAVIGATION =====
         function showSelection() {
             selectionScreen.style.display = 'block';
+            updateDedicationsButton();
             stardustScreen.classList.remove('active');
             catchScreen.classList.remove('active');
             currentGame = null;
@@ -690,6 +810,9 @@
         });
 
         backBtns.forEach(btn => btn.addEventListener('click', showSelection));
+
+        // Dedications viewer button
+        document.getElementById('viewDedicationsBtn').addEventListener('click', showDedicationsViewer);
 
         // ===== STAR DUST GAME =====
         let sdScore = 0, sdLevel = 1, sdLives = MAX_LIVES;
@@ -832,6 +955,23 @@
             sdAnimId = requestAnimationFrame(sdGameLoop);
         }
 
+        // DEBUG: Jump to level 20 instantly
+        function sdJumpToLevel20() {
+            sdLevel = 20;
+            const scoreForLevel20 = LEVEL_THRESHOLDS[19] || 15700;
+            sdScore = scoreForLevel20;
+            sdScoreEl.textContent = sdScore;
+            sdLevelEl.textContent = '20';
+            sdLives = MAX_LIVES;
+            updateHearts(sdLivesEl, sdLives);
+            sdLevelEl.parentElement.style.animation = 'heart-beat 0.5s ease-out';
+            setTimeout(() => sdLevelEl.parentElement.style.animation = '', 500);
+            showLevelUpMessage(20);
+            setTimeout(showDedicationPopup, 800);
+        }
+        // Expose for console debugging
+        window.sdJumpToLevel20 = sdJumpToLevel20;
+
         let sdLastLevel = 1;
         function sdCheckLevelUp() {
             const nextLevelScore = LEVEL_THRESHOLDS[sdLevel] || LEVEL_THRESHOLDS[LEVEL_THRESHOLDS.length - 1] + (sdLevel - 9) * 800;
@@ -842,7 +982,6 @@
                 setTimeout(() => sdLevelEl.parentElement.style.animation = '', 500);
                 showLevelUpMessage(sdLevel);
                 if (sdLevel === 11) setTimeout(showPhoneNumberPopup, 800);
-                else if (sdLevel === 20) setTimeout(showDedicationPopup, 800);
                 sdLastLevel = sdLevel;
             }
         }
@@ -901,6 +1040,11 @@
         document.addEventListener('keydown', e => {
             if (e.code === 'Space' && currentGame === 'stardust' && !modal.classList.contains('active') && !sdGameOverOverlay.classList.contains('active')) { e.preventDefault(); sdPaused = !sdPaused; }
             if (e.key === 'Enter' && sdGameOverOverlay.classList.contains('active')) sdRestart();
+            // DEBUG: Shift+L to jump to level 20
+            if (e.shiftKey && e.key === 'L' && currentGame === 'stardust' && !sdGameOver && !modal.classList.contains('active') && !sdGameOverOverlay.classList.contains('active')) {
+                e.preventDefault();
+                sdJumpToLevel20();
+            }
         });
 
         // ===== CATCH GAME =====
@@ -1009,10 +1153,26 @@
                 chLevelEl.parentElement.style.animation = 'heart-beat 0.5s ease-out';
                 setTimeout(() => chLevelEl.parentElement.style.animation = '', 500);
                 showLevelUpMessage(chLevel, true); // Side toast, non-blocking
-                // No phone number or dedication in catch game
+                if (chLevel === 20) setTimeout(showDedicationPopup, 800);
                 chLastLevel = chLevel;
             }
         }
+
+        // DEBUG: Jump to level 20 instantly (catch game)
+        function chJumpToLevel20() {
+            chLevel = 20;
+            const scoreForLevel20 = LEVEL_THRESHOLDS[19] || 15700;
+            chScore = scoreForLevel20;
+            chScoreEl.textContent = chScore;
+            chLevelEl.textContent = '20';
+            chLives = MAX_LIVES;
+            updateHearts(chLivesEl, chLives);
+            chLevelEl.parentElement.style.animation = 'heart-beat 0.5s ease-out';
+            setTimeout(() => chLevelEl.parentElement.style.animation = '', 500);
+            showLevelUpMessage(20, true);
+            setTimeout(showDedicationPopup, 800);
+        }
+        window.chJumpToLevel20 = chJumpToLevel20;
 
         function chGameLoop(time) {
             if (chPaused && !chGameOver) { chAnimId = requestAnimationFrame(chGameLoop); return; }
@@ -1176,6 +1336,11 @@
         document.addEventListener('keydown', e => {
             if (e.code === 'Space' && currentGame === 'catch' && !modal.classList.contains('active') && !chGameOverOverlay.classList.contains('active')) { e.preventDefault(); chPaused = !chPaused; }
             if (e.key === 'Enter' && chGameOverOverlay.classList.contains('active')) chRestart();
+            // DEBUG: Shift+L to jump to level 20
+            if (e.shiftKey && e.key === 'L' && currentGame === 'catch' && !chGameOver && !modal.classList.contains('active') && !chGameOverOverlay.classList.contains('active')) {
+                e.preventDefault();
+                chJumpToLevel20();
+            }
         });
 
         // ===== STOP ALL GAMES =====
@@ -1194,6 +1359,8 @@
         // ===== INIT =====
         function init() {
             if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => {});
+            // Check for existing unlocked dedications on load
+            updateDedicationsButton();
         }
         init();
     </script>
