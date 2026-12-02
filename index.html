@@ -361,7 +361,7 @@
             "Adoro le tue labbra piccine. 🙈",                      // 8
             "Mi fai sempre sorridere. 😁",                          // 9
             "Mi sa che mi manchi un pochino. 🥺",                   // 10
-            "Sei una ragazza stupenda! 💫",                         // 11 - phone
+            "Sei una ragazza stupenda! 💫",                         // 11 - phone (stardust only)
             "Sei la più bella. ✨",                                 // 12
             "Sei bella come la luna. 🌙",                           // 13
             "Sei bella come il tramonto sui monti. 🏔️🌅",           // 14
@@ -370,7 +370,30 @@
             "Mi metti sempre di buon umore. 🌈",                    // 17
             "Pensarti mi fa sorridere. 💭",                         // 18
             "Quasi al traguardo, ci siamo quasi... 🏁👀",           // 19
-            "VENTI! 🎉 Ecco la mia dedica per te... 💌"             // 20 - dedication
+            "VENTI! 🎉 Ecco la mia dedica per te... 💌"             // 20 - dedication (stardust only)
+        ];
+
+        const CATCH_LEVEL_MESSAGES = [
+            "",                                                     // 1
+            "I tuoi occhi da cerbiatta son stupendi! 🦌✨",         // 2
+            "Nessuno capisce il tuo valore! 💎",                    // 3
+            "Sei speciale! 🌟",                                     // 4
+            "Sorridi sempre che sei stupenda! 😊",                  // 5
+            "Il tuo sorriso è splendido! 💖",                       // 6
+            "Sei unica al mondo! 🌍",                               // 7
+            "La tua dolcezza mi incanta! 🍯",                       // 8
+            "Hai un'anima bellissima! 👼",                          // 9
+            "Sei la mia persona preferita! 💫",                     // 10
+            "Mi fai battere il cuore! 💓",                          // 11
+            "Sei luce pura! ✨",                                    // 12
+            "Con te tutto è più bello! 🌈",                         // 13
+            "Sei il mio pensiero felice! 💭",                       // 14
+            "Non smettere mai di brillare! 🌟",                     // 15
+            "Sei un regalo per chi ti sta vicino! 🎁",              // 16
+            "La tua risata è musica! 🎵",                           // 17
+            "Sei forte e dolce insieme! 💪💕",                      // 18
+            "Quasi al traguardo... 🏁",                             // 19
+            "VENTI LIVELLI! Sei incredibile! 🎉💖"                 // 20
         ];
 
         const HEART_COLORS = ['#e879f9', '#f472b6', '#fb7185', '#fbbf24', '#22d3ee', '#a78bfa', '#34d399', '#fb923c'];
@@ -464,17 +487,43 @@
             });
         }
 
-        function showLevelUpMessage(lvl) {
-            const msg = LEVEL_MESSAGES[lvl - 1] || `Livello ${lvl}! 🌟`;
+        function showLevelUpMessage(lvl, isCatchGame = false) {
+            const msg = isCatchGame ? (CATCH_LEVEL_MESSAGES[lvl - 1] || `Livello ${lvl}! 🌟`) : (LEVEL_MESSAGES[lvl - 1] || `Livello ${lvl}! 🌟`);
             const toast = document.createElement('div');
             toast.className = 'level-toast';
-            toast.innerHTML = `<span class="toast-level">LIVELLO ${lvl}</span><span class="toast-msg">${msg}</span>`;
+            if (isCatchGame) {
+                // Side toast - top right, non-blocking
+                toast.style.top = 'auto';
+                toast.style.bottom = 'auto';
+                toast.style.left = 'auto';
+                toast.style.right = '20px';
+                toast.style.top = '100px';
+                toast.style.transform = 'translateX(120%)';
+                toast.style.padding = '1rem 1.25rem';
+                toast.style.borderRadius = '14px';
+                toast.style.maxWidth = '280px';
+                toast.style.textAlign = 'left';
+                toast.style.boxShadow = '0 10px 40px -10px var(--accent-glow)';
+                toast.innerHTML = `<span class="toast-level" style="font-size:0.85rem;margin-bottom:0.25rem;letter-spacing:0.08em;">Livello ${lvl}</span><span class="toast-msg" style="font-size:0.95rem;line-height:1.4;">${msg}</span>`;
+            } else {
+                toast.innerHTML = `<span class="toast-level">LIVELLO ${lvl}</span><span class="toast-msg">${msg}</span>`;
+            }
             document.body.appendChild(toast);
-            requestAnimationFrame(() => toast.classList.add('show'));
+            requestAnimationFrame(() => {
+                toast.classList.add('show');
+                if (isCatchGame) {
+                    toast.style.transform = 'translateX(0)';
+                    toast.style.transition = 'transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease';
+                }
+            });
+            const duration = isCatchGame ? 3000 : 3500;
             setTimeout(() => {
+                if (isCatchGame) {
+                    toast.style.transform = 'translateX(120%)';
+                }
                 toast.classList.remove('show');
                 setTimeout(() => toast.remove(), 500);
-            }, 3500);
+            }, duration);
         }
 
         function showPhoneNumberPopup() {
@@ -854,21 +903,22 @@
         let chScore = 0, chLevel = 1, chLives = MAX_LIVES, chCombo = 0;
         let chObjects = [], chAnimId = null, chPaused = false, chGameOver = false;
         let chLastSpawn = 0, chLastTime = 0, chCatcherX = 0, chCanvasWidth = 0, chCanvasHeight = 0;
-        const CH_CATCHER_WIDTH = 100, CH_CATCHER_HEIGHT = 50;
+        const CH_CATCHER_WIDTH = 70, CH_CATCHER_HEIGHT = 35; // Smaller catcher - more challenging
 
         class FallingHeart {
             constructor(isBad = false) {
                 this.isBad = isBad;
-                this.size = 30 + Math.random() * 15;
+                this.size = 24 + Math.random() * 10; // Smaller hearts
                 this.x = Math.random() * (chCanvasWidth - this.size * 2) + this.size;
                 this.y = -this.size;
-                this.baseSpeed = 1.5 + Math.random() * 1.5 + chLevel * 0.15;
+                // Faster base speed, scales more aggressively with level
+                this.baseSpeed = 3.5 + Math.random() * 2.5 + chLevel * 0.35;
                 this.speed = this.baseSpeed;
                 this.wobble = Math.random() * Math.PI * 2;
-                this.wobbleSpeed = 0.02 + Math.random() * 0.03;
-                this.wobbleAmp = 15 + Math.random() * 15;
+                this.wobbleSpeed = 0.04 + Math.random() * 0.05; // Faster wobble
+                this.wobbleAmp = 30 + Math.random() * 30; // Much wider horizontal movement
                 this.rotation = Math.random() * Math.PI * 2;
-                this.rotationSpeed = (Math.random() - 0.5) * 0.02;
+                this.rotationSpeed = (Math.random() - 0.5) * 0.04;
                 this.color = isBad ? BLACK_HEART_COLOR : HEART_COLORS[Math.floor(Math.random() * HEART_COLORS.length)];
                 this.glow = !isBad;
             }
@@ -915,8 +965,8 @@
 
         function chSpawnObject() {
             if (chPaused || chGameOver) return;
-            // Bad heart chance increases with level
-            const badChance = Math.min(0.3, 0.1 + (chLevel - 1) * 0.03);
+            // Bad heart chance increases more aggressively with level
+            const badChance = Math.min(0.5, 0.2 + (chLevel - 1) * 0.05);
             chObjects.push(new FallingHeart(Math.random() < badChance));
         }
 
@@ -949,12 +999,13 @@
             const nextLevelScore = LEVEL_THRESHOLDS[chLevel] || LEVEL_THRESHOLDS[LEVEL_THRESHOLDS.length - 1] + (chLevel - 9) * 800;
             if (chScore >= nextLevelScore && chLevel < 20) {
                 chLevel++; chLevelEl.textContent = chLevel;
-                chLives = MAX_LIVES; updateHearts(chLivesEl, chLives);
+                // Only restore 1 life, not all
+                chLives = Math.min(MAX_LIVES, chLives + 1);
+                updateHearts(chLivesEl, chLives);
                 chLevelEl.parentElement.style.animation = 'heart-beat 0.5s ease-out';
                 setTimeout(() => chLevelEl.parentElement.style.animation = '', 500);
-                showLevelUpMessage(chLevel);
-                if (chLevel === 11) setTimeout(showPhoneNumberPopup, 800);
-                else if (chLevel === 20) setTimeout(showDedicationPopup, 800);
+                showLevelUpMessage(chLevel, true); // Side toast, non-blocking
+                // No phone number or dedication in catch game
                 chLastLevel = chLevel;
             }
         }
@@ -984,8 +1035,8 @@
             chCtx.beginPath(); chCtx.moveTo(-CH_CATCHER_WIDTH/2, 0); chCtx.quadraticCurveTo(-CH_CATCHER_WIDTH/2, -CH_CATCHER_HEIGHT, 0, -CH_CATCHER_HEIGHT); chCtx.quadraticCurveTo(CH_CATCHER_WIDTH/2, -CH_CATCHER_HEIGHT, CH_CATCHER_WIDTH/2, 0); chCtx.stroke();
             chCtx.restore();
 
-            // Spawn
-            const spawnRate = Math.max(500, 1200 - chLevel * 50);
+            // Spawn - slower spawn but faster falling = more challenging
+            const spawnRate = Math.max(700, 1500 - chLevel * 40);
             if (time - chLastSpawn > spawnRate) { chSpawnObject(); chLastSpawn = time; }
 
             // Update & draw objects
@@ -1016,17 +1067,17 @@
                         chLoseLife();
                     } else {
                         chCombo++;
-                        const comboBonus = Math.min(chCombo * 5, 100);
-                        chScore += 10 * chLevel + comboBonus;
+                        const comboBonus = Math.min(chCombo, 15); // Small combo bonus
+                        chScore += 3 * chLevel + comboBonus; // Much reduced base points
                         chScoreEl.textContent = chScore;
-                        createBurst(obj.x, obj.y, obj.color, 10);
-                        // Combo visual
+                        createBurst(obj.x, obj.y, obj.color, 6); // Fewer particles
+                        // Combo visual - smaller
                         if (chCombo > 1) {
                             const comboEl = document.createElement('div');
-                            comboEl.style.cssText = `position:fixed;left:${obj.x}px;top:${obj.y}px;color:${obj.color};font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.2rem;pointer-events:none;z-index:100;animation:slide-up 0.5s ease-out forwards;`;
-                            comboEl.textContent = `+${10 * chLevel + comboBonus} (x${chCombo})`;
+                            comboEl.style.cssText = `position:fixed;left:${obj.x}px;top:${obj.y}px;color:${obj.color};font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:0.85rem;pointer-events:none;z-index:100;animation:slide-up 0.3s ease-out forwards;`;
+                            comboEl.textContent = `+${3 * chLevel + comboBonus} (x${chCombo})`;
                             document.body.appendChild(comboEl);
-                            setTimeout(() => comboEl.remove(), 500);
+                            setTimeout(() => comboEl.remove(), 300);
                         }
                     }
                     return false;
