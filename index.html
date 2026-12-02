@@ -1003,8 +1003,8 @@
             const nextLevelScore = LEVEL_THRESHOLDS[chLevel] || LEVEL_THRESHOLDS[LEVEL_THRESHOLDS.length - 1] + (chLevel - 9) * 800;
             if (chScore >= nextLevelScore && chLevel < 20) {
                 chLevel++; chLevelEl.textContent = chLevel;
-                // Only restore 1 life, not all
-                chLives = Math.min(MAX_LIVES, chLives + 1);
+                // Restore ALL 3 lives on level up!
+                chLives = MAX_LIVES;
                 updateHearts(chLivesEl, chLives);
                 chLevelEl.parentElement.style.animation = 'heart-beat 0.5s ease-out';
                 setTimeout(() => chLevelEl.parentElement.style.animation = '', 500);
@@ -1019,24 +1019,84 @@
             const dt = time - chLastTime; chLastTime = time;
             chCtx.clearRect(0, 0, chCanvasWidth, chCanvasHeight);
 
-            // Draw catcher
+            // Draw catcher - SQUISHY style! 🧸
             chCtx.save();
-            chCtx.translate(chCatcherX, chCanvasHeight - 40);
-            chCtx.fillStyle = 'rgba(232, 121, 249, 0.2)'; chCtx.beginPath(); chCtx.ellipse(0, 10, CH_CATCHER_WIDTH * 0.6, 8, 0, 0, Math.PI * 2); chCtx.fill();
-            chCtx.fillStyle = 'linear-gradient(135deg, var(--accent), var(--accent-dim))'; // fallback
-            const grad = chCtx.createLinearGradient(-CH_CATCHER_WIDTH/2, -CH_CATCHER_HEIGHT, CH_CATCHER_WIDTH/2, 0);
-            grad.addColorStop(0, '#e879f9'); grad.addColorStop(1, '#d946ef');
-            chCtx.fillStyle = grad;
+            chCtx.translate(chCatcherX, chCanvasHeight - 35);
+
+            // Shadow under squishy
+            chCtx.fillStyle = 'rgba(232, 121, 249, 0.15)';
             chCtx.beginPath();
-            chCtx.moveTo(-CH_CATCHER_WIDTH/2, 0);
-            chCtx.quadraticCurveTo(-CH_CATCHER_WIDTH/2, -CH_CATCHER_HEIGHT, 0, -CH_CATCHER_HEIGHT);
-            chCtx.quadraticCurveTo(CH_CATCHER_WIDTH/2, -CH_CATCHER_HEIGHT, CH_CATCHER_WIDTH/2, 0);
-            chCtx.quadraticCurveTo(CH_CATCHER_WIDTH/2, CH_CATCHER_HEIGHT/2, 0, CH_CATCHER_HEIGHT/2);
-            chCtx.quadraticCurveTo(-CH_CATCHER_WIDTH/2, CH_CATCHER_HEIGHT/2, -CH_CATCHER_WIDTH/2, 0);
+            chCtx.ellipse(0, 12, CH_CATCHER_WIDTH * 0.55, 6, 0, 0, Math.PI * 2);
             chCtx.fill();
-            // Rim
-            chCtx.strokeStyle = '#fff'; chCtx.lineWidth = 2; chCtx.globalAlpha = 0.3;
-            chCtx.beginPath(); chCtx.moveTo(-CH_CATCHER_WIDTH/2, 0); chCtx.quadraticCurveTo(-CH_CATCHER_WIDTH/2, -CH_CATCHER_HEIGHT, 0, -CH_CATCHER_HEIGHT); chCtx.quadraticCurveTo(CH_CATCHER_WIDTH/2, -CH_CATCHER_HEIGHT, CH_CATCHER_WIDTH/2, 0); chCtx.stroke();
+
+            // Squishy body - soft rounded blob shape
+            const w = CH_CATCHER_WIDTH;
+            const h = CH_CATCHER_HEIGHT;
+            const r = 18; // corner radius for squishy feel
+
+            // Main gradient - soft pastel squishy colors
+            const squishyGrad = chCtx.createLinearGradient(-w/2, -h, w/2, h/2);
+            squishyGrad.addColorStop(0, '#fce7f3'); // light pink top
+            squishyGrad.addColorStop(0.3, '#fbcfe8'); // mid pink
+            squishyGrad.addColorStop(0.6, '#e879f9'); // accent pink
+            squishyGrad.addColorStop(1, '#d946ef'); // deeper bottom
+
+            chCtx.fillStyle = squishyGrad;
+            chCtx.beginPath();
+            // Squishy blob shape with very rounded corners
+            chCtx.moveTo(-w/2 + r, 0);
+            // Left side curve up
+            chCtx.bezierCurveTo(-w/2, 0, -w/2, -h/2, -w/2 + r, -h/2);
+            // Top curve
+            chCtx.bezierCurveTo(-w/2 + r/2, -h/2, w/2 - r/2, -h/2, w/2 - r, -h/2);
+            // Right side curve down
+            chCtx.bezierCurveTo(w/2, -h/2, w/2, 0, w/2 - r, 0);
+            // Bottom curve (squishy sits flat)
+            chCtx.bezierCurveTo(w/2 - r/2, h/3, -w/2 + r/2, h/3, -w/2 + r, 0);
+            chCtx.closePath();
+            chCtx.fill();
+
+            // Highlight/shine on top (squishy are shiny!)
+            const shineGrad = chCtx.createLinearGradient(-w/2, -h, w/2, -h/2);
+            shineGrad.addColorStop(0, 'rgba(255,255,255,0)');
+            shineGrad.addColorStop(0.5, 'rgba(255,255,255,0.4)');
+            shineGrad.addColorStop(1, 'rgba(255,255,255,0)');
+            chCtx.fillStyle = shineGrad;
+            chCtx.beginPath();
+            chCtx.moveTo(-w/2 + r, 0);
+            chCtx.bezierCurveTo(-w/2, 0, -w/2, -h/2, -w/2 + r, -h/2);
+            chCtx.bezierCurveTo(-w/2 + r/2, -h/2, w/2 - r/2, -h/2, w/2 - r, -h/2);
+            chCtx.bezierCurveTo(w/2, -h/2, w/2, -h/3, w/2 - r, -h/3);
+            chCtx.bezierCurveTo(w/2 - r/2, -h/2.5, -w/2 + r/2, -h/2.5, -w/2 + r, -h/3);
+            chCtx.closePath();
+            chCtx.fill();
+
+            // Cute face on squishy! 🥺
+            chCtx.fillStyle = '#884466';
+            // Left eye
+            chCtx.beginPath();
+            chCtx.arc(-w/4, -h/3.5, 3, 0, Math.PI * 2);
+            chCtx.fill();
+            // Right eye
+            chCtx.beginPath();
+            chCtx.arc(w/4, -h/3.5, 3, 0, Math.PI * 2);
+            chCtx.fill();
+            // Tiny blush marks
+            chCtx.fillStyle = 'rgba(232, 121, 249, 0.5)';
+            chCtx.beginPath();
+            chCtx.arc(-w/3, -h/5, 4, 0, Math.PI * 2);
+            chCtx.fill();
+            chCtx.beginPath();
+            chCtx.arc(w/3, -h/5, 4, 0, Math.PI * 2);
+            chCtx.fill();
+            // Happy mouth
+            chCtx.strokeStyle = '#884466';
+            chCtx.lineWidth = 2;
+            chCtx.lineCap = 'round';
+            chCtx.beginPath();
+            chCtx.arc(0, -h/6, 5, 0, Math.PI);
+            chCtx.stroke();
+
             chCtx.restore();
 
             // Spawn - slower spawn but faster falling = more challenging
