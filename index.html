@@ -1349,15 +1349,15 @@ non che io lo stia prendendo in giro ma è molto bello, tu e tutte le tue smorfi
                         chLoseLife();
                     } else {
                         chCombo++;
-                        const comboBonus = Math.min(chCombo, 15); // Small combo bonus
-                        chScore += 3 * chLevel + comboBonus; // Much reduced base points
+                        const comboBonus = Math.min(chCombo, 15);
+                        chScore += 10 * chLevel + comboBonus; // Increased base points (was 3)
                         chScoreEl.textContent = chScore;
-                        createBurst(obj.x, obj.y, obj.color, 6); // Fewer particles
-                        // Combo visual - smaller
+                        createBurst(obj.x, obj.y, obj.color, 6);
+                        // Combo visual
                         if (chCombo > 1) {
                             const comboEl = document.createElement('div');
                             comboEl.style.cssText = `position:fixed;left:${obj.x}px;top:${obj.y}px;color:${obj.color};font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:0.85rem;pointer-events:none;z-index:100;animation:slide-up 0.3s ease-out forwards;`;
-                            comboEl.textContent = `+${3 * chLevel + comboBonus} (x${chCombo})`;
+                            comboEl.textContent = `+${10 * chLevel + comboBonus} (x${chCombo})`;
                             document.body.appendChild(comboEl);
                             setTimeout(() => comboEl.remove(), 300);
                         }
