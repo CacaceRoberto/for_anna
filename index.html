@@ -1019,191 +1019,78 @@
             const dt = time - chLastTime; chLastTime = time;
             chCtx.clearRect(0, 0, chCanvasWidth, chCanvasHeight);
 
-            // Draw catcher - CUTE SQUISHY! 🧸✨
+            // Draw catcher - SIMPLE CUTE SQUISHY 🧸
             chCtx.save();
-            chCtx.translate(chCatcherX, chCanvasHeight - 30);
+            chCtx.translate(chCatcherX, chCanvasHeight - 28);
 
             const w = CH_CATCHER_WIDTH;
             const h = CH_CATCHER_HEIGHT;
-            const r = 22; // very round corners for squishy look
+            const r = 18;
 
-            // Soft shadow (bigger, softer)
-            const shadowGrad = chCtx.createRadialGradient(0, h * 0.3, 0, 0, h * 0.3, w * 0.45);
-            shadowGrad.addColorStop(0, 'rgba(232, 121, 249, 0.25)');
-            shadowGrad.addColorStop(1, 'rgba(232, 121, 249, 0)');
-            chCtx.fillStyle = shadowGrad;
+            // Soft shadow
+            chCtx.fillStyle = 'rgba(232, 121, 249, 0.18)';
             chCtx.beginPath();
-            chCtx.ellipse(0, h * 0.35, w * 0.48, h * 0.12, 0, 0, Math.PI * 2);
+            chCtx.ellipse(0, h * 0.3, w * 0.45, 5, 0, 0, Math.PI * 2);
             chCtx.fill();
 
-            // === MAIN SQUISHY BODY ===
-            // Rounded blob shape using smooth curves
-            const bodyGrad = chCtx.createLinearGradient(-w/2, -h, w/2, h * 0.3);
-            bodyGrad.addColorStop(0, '#fff0f7');      // very pale pink top highlight
-            bodyGrad.addColorStop(0.15, '#fce7f3');   // light pink
-            bodyGrad.addColorStop(0.4, '#f9cce5');    // mid pink
-            bodyGrad.addColorStop(0.7, '#f472b6');    // warmer pink
-            bodyGrad.addColorStop(1, '#ec4899');      // deeper base
+            // Main body - simple rounded rectangle (classic squishy shape)
+            const bodyGrad = chCtx.createLinearGradient(0, -h, 0, h * 0.2);
+            bodyGrad.addColorStop(0, '#fff1f7');
+            bodyGrad.addColorStop(0.3, '#fce7f3');
+            bodyGrad.addColorStop(0.7, '#fbcfe8');
+            bodyGrad.addColorStop(1, '#f9a8d4');
 
             chCtx.fillStyle = bodyGrad;
             chCtx.beginPath();
-            // Start from bottom-left, go around clockwise
-            chCtx.moveTo(-w/2 + r, h * 0.25);
-
-            // Left side - curve up
-            chCtx.bezierCurveTo(
-                -w/2, h * 0.25,
-                -w/2, -h * 0.35,
-                -w/2 + r, -h * 0.35
-            );
-            // Top-left curve
-            chCtx.bezierCurveTo(
-                -w/2 + r * 0.4, -h * 0.35,
-                -w/2 + r * 0.4, -h * 0.55,
-                -w/2 + r * 0.8, -h * 0.6
-            );
-            // Top curve (nice and round)
-            chCtx.bezierCurveTo(
-                0, -h * 0.75,
-                0, -h * 0.75,
-                w/2 - r * 0.8, -h * 0.6
-            );
-            // Top-right curve
-            chCtx.bezierCurveTo(
-                w/2 - r * 0.4, -h * 0.55,
-                w/2 - r * 0.4, -h * 0.35,
-                w/2 - r, -h * 0.35
-            );
-            // Right side - curve down
-            chCtx.bezierCurveTo(
-                w/2, -h * 0.35,
-                w/2, h * 0.25,
-                w/2 - r, h * 0.25
-            );
-            // Bottom curve (slightly flattened where it sits)
-            chCtx.bezierCurveTo(
-                w/2 - r * 0.5, h * 0.45,
-                -w/2 + r * 0.5, h * 0.45,
-                -w/2 + r, h * 0.25
-            );
-            chCtx.closePath();
+            chCtx.roundRect(-w/2, -h, w, h + 4, r);
             chCtx.fill();
 
-            // === INNER GLOW / SUBSURFACE SCATTERING ===
-            const innerGlow = chCtx.createRadialGradient(0, -h * 0.1, 0, 0, -h * 0.1, w * 0.5);
-            innerGlow.addColorStop(0, 'rgba(255, 255, 255, 0.35)');
-            innerGlow.addColorStop(0.5, 'rgba(255, 200, 230, 0.2)');
-            innerGlow.addColorStop(1, 'rgba(236, 72, 153, 0)');
-            chCtx.fillStyle = innerGlow;
+            // Top highlight (simple, clean)
+            const highlightGrad = chCtx.createLinearGradient(0, -h, 0, -h * 0.4);
+            highlightGrad.addColorStop(0, 'rgba(255,255,255,0.5)');
+            highlightGrad.addColorStop(1, 'rgba(255,255,255,0)');
+            chCtx.fillStyle = highlightGrad;
             chCtx.beginPath();
-            chCtx.moveTo(-w/2 + r * 0.8, h * 0.15);
-            chCtx.bezierCurveTo(
-                -w/2 + r * 0.3, h * 0.15,
-                -w/2 + r * 0.3, -h * 0.25,
-                -w/2 + r * 0.7, -h * 0.25
-            );
-            chCtx.bezierCurveTo(
-                -w/2 + r * 0.3, -h * 0.4,
-                w/2 - r * 0.3, -h * 0.4,
-                w/2 - r * 0.7, -h * 0.25
-            );
-            chCtx.bezierCurveTo(
-                w/2 - r * 0.3, -h * 0.15,
-                w/2 - r * 0.3, h * 0.15,
-                w/2 - r * 0.7, h * 0.15
-            );
-            chCtx.bezierCurveTo(
-                w/2 - r * 0.4, h * 0.3,
-                -w/2 + r * 0.4, h * 0.3,
-                -w/2 + r * 0.8, h * 0.15
-            );
-            chCtx.closePath();
+            chCtx.roundRect(-w/2 + 3, -h + 3, w - 6, h * 0.5, r - 3);
             chCtx.fill();
 
-            // === SHINY HIGHLIGHT (top-left) ===
-            const highlight = chCtx.createRadialGradient(-w * 0.2, -h * 0.3, 0, -w * 0.2, -h * 0.3, w * 0.3);
-            highlight.addColorStop(0, 'rgba(255, 255, 255, 0.6)');
-            highlight.addColorStop(0.5, 'rgba(255, 255, 255, 0.2)');
-            highlight.addColorStop(1, 'rgba(255, 255, 255, 0)');
-            chCtx.fillStyle = highlight;
-            chCtx.beginPath();
-            chCtx.ellipse(-w * 0.18, -h * 0.32, w * 0.18, h * 0.15, -0.3, 0, Math.PI * 2);
-            chCtx.fill();
+            // Simple cute face
+            const faceColor = '#a85a7c';
 
-            // === SECONDARY HIGHLIGHT (small, sharp) ===
-            chCtx.fillStyle = 'rgba(255, 255, 255, 0.7)';
-            chCtx.beginPath();
-            chCtx.ellipse(-w * 0.25, -h * 0.4, w * 0.06, h * 0.04, -0.3, 0, Math.PI * 2);
-            chCtx.fill();
-
-            // === CUTE FACE ===
-            const faceColor = '#7c3a5c';
-            const faceColorLight = '#a85a7c';
-
-            // Blush (bigger, softer)
-            const blushGrad = chCtx.createRadialGradient(-w * 0.35, -h * 0.15, 0, -w * 0.35, -h * 0.15, w * 0.18);
-            blushGrad.addColorStop(0, 'rgba(244, 114, 182, 0.5)');
-            blushGrad.addColorStop(1, 'rgba(244, 114, 182, 0)');
-            chCtx.fillStyle = blushGrad;
-            chCtx.beginPath();
-            chCtx.ellipse(-w * 0.35, -h * 0.15, w * 0.18, h * 0.12, 0, 0, Math.PI * 2);
-            chCtx.fill();
-
-            const blushGrad2 = chCtx.createRadialGradient(w * 0.35, -h * 0.15, 0, w * 0.35, -h * 0.15, w * 0.18);
-            blushGrad2.addColorStop(0, 'rgba(244, 114, 182, 0.5)');
-            blushGrad2.addColorStop(1, 'rgba(244, 114, 182, 0)');
-            chCtx.fillStyle = blushGrad2;
-            chCtx.beginPath();
-            chCtx.ellipse(w * 0.35, -h * 0.15, w * 0.18, h * 0.12, 0, 0, Math.PI * 2);
-            chCtx.fill();
-
-            // Eyes - bigger, expressive, with sparkle
-            // Left eye
+            // Eyes - just two simple dots
             chCtx.fillStyle = faceColor;
             chCtx.beginPath();
-            chCtx.ellipse(-w * 0.25, -h * 0.25, w * 0.07, h * 0.09, 0, 0, Math.PI * 2);
-            chCtx.fill();
-            // Eye shine
-            chCtx.fillStyle = '#fff';
-            chCtx.beginPath();
-            chCtx.arc(-w * 0.27, -h * 0.27, w * 0.025, 0, Math.PI * 2);
+            chCtx.arc(-w * 0.22, -h * 0.35, 4, 0, Math.PI * 2);
             chCtx.fill();
             chCtx.beginPath();
-            chCtx.arc(-w * 0.23, -h * 0.23, w * 0.012, 0, Math.PI * 2);
+            chCtx.arc(w * 0.22, -h * 0.35, 4, 0, Math.PI * 2);
             chCtx.fill();
 
-            // Right eye
-            chCtx.fillStyle = faceColor;
-            chCtx.beginPath();
-            chCtx.ellipse(w * 0.25, -h * 0.25, w * 0.07, h * 0.09, 0, 0, Math.PI * 2);
-            chCtx.fill();
-            // Eye shine
+            // Tiny white dot in eyes (life)
             chCtx.fillStyle = '#fff';
             chCtx.beginPath();
-            chCtx.arc(w * 0.23, -h * 0.27, w * 0.025, 0, Math.PI * 2);
+            chCtx.arc(-w * 0.23, -h * 0.36, 1.5, 0, Math.PI * 2);
             chCtx.fill();
             chCtx.beginPath();
-            chCtx.arc(w * 0.27, -h * 0.23, w * 0.012, 0, Math.PI * 2);
+            chCtx.arc(w * 0.21, -h * 0.36, 1.5, 0, Math.PI * 2);
             chCtx.fill();
 
-            // Happy mouth - cat-style :3
+            // Blush - simple circles
+            chCtx.fillStyle = 'rgba(244, 114, 182, 0.35)';
+            chCtx.beginPath();
+            chCtx.arc(-w * 0.35, -h * 0.2, 7, 0, Math.PI * 2);
+            chCtx.fill();
+            chCtx.beginPath();
+            chCtx.arc(w * 0.35, -h * 0.2, 7, 0, Math.PI * 2);
+            chCtx.fill();
+
+            // Simple happy mouth
             chCtx.strokeStyle = faceColor;
-            chCtx.lineWidth = 2.5;
+            chCtx.lineWidth = 2;
             chCtx.lineCap = 'round';
             chCtx.beginPath();
-            // Left side of mouth
-            chCtx.moveTo(-w * 0.12, -h * 0.05);
-            chCtx.quadraticCurveTo(-w * 0.12, h * 0.02, -w * 0.03, h * 0.02);
-            // Right side of mouth
-            chCtx.moveTo(w * 0.03, h * 0.02);
-            chCtx.quadraticCurveTo(w * 0.12, h * 0.02, w * 0.12, -h * 0.05);
+            chCtx.arc(0, -h * 0.1, 6, 0, Math.PI);
             chCtx.stroke();
-
-            // Tiny tongue peek (optional cute detail)
-            chCtx.fillStyle = '#f472b6';
-            chCtx.beginPath();
-            chCtx.arc(0, h * 0.01, w * 0.025, 0, Math.PI);
-            chCtx.fill();
 
             chCtx.restore();
 
