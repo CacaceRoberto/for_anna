@@ -1179,78 +1179,141 @@ non che io lo stia prendendo in giro ma è molto bello, tu e tutte le tue smorfi
             const dt = time - chLastTime; chLastTime = time;
             chCtx.clearRect(0, 0, chCanvasWidth, chCanvasHeight);
 
-            // Draw catcher - SIMPLE CUTE SQUISHY 🧸
+            // Draw catcher - KAWAII PINK SQUISHY 💗
             chCtx.save();
             chCtx.translate(chCatcherX, chCanvasHeight - 28);
 
             const w = CH_CATCHER_WIDTH;
             const h = CH_CATCHER_HEIGHT;
-            const r = 18;
+            const r = 16;
 
-            // Soft shadow
-            chCtx.fillStyle = 'rgba(232, 121, 249, 0.18)';
+            // Soft elliptical shadow under body
+            chCtx.fillStyle = 'rgba(196, 181, 189, 0.25)';
             chCtx.beginPath();
-            chCtx.ellipse(0, h * 0.3, w * 0.45, 5, 0, 0, Math.PI * 2);
+            chCtx.ellipse(0, h * 0.28, w * 0.55, 6, 0, 0, Math.PI * 2);
             chCtx.fill();
 
-            // Main body - simple rounded rectangle (classic squishy shape)
-            const bodyGrad = chCtx.createLinearGradient(0, -h, 0, h * 0.2);
-            bodyGrad.addColorStop(0, '#fff1f7');
-            bodyGrad.addColorStop(0.3, '#fce7f3');
-            bodyGrad.addColorStop(0.7, '#fbcfe8');
-            bodyGrad.addColorStop(1, '#f9a8d4');
+            // Body: baozi/mochi shape - oval dome, flat bottom, wider than tall (1.4:1)
+            // Using bezier curves for organic shape with pinch at top-left of center
+            const bodyGrad = chCtx.createRadialGradient(-w * 0.1, -h * 0.5, 0, -w * 0.1, -h * 0.5, w * 0.7);
+            bodyGrad.addColorStop(0, '#F06A9A');  // lighter top-left
+            bodyGrad.addColorStop(1, '#D94A7E');  // darker bottom-right
 
             chCtx.fillStyle = bodyGrad;
             chCtx.beginPath();
-            chCtx.roundRect(-w/2, -h, w, h + 4, r);
+            // Start from bottom-left flat area
+            chCtx.moveTo(-w * 0.48, h * 0.05);
+            // Bottom curve to right
+            chCtx.bezierCurveTo(-w * 0.48, h * 0.15, -w * 0.35, h * 0.2, 0, h * 0.2);
+            chCtx.bezierCurveTo(w * 0.35, h * 0.2, w * 0.48, h * 0.15, w * 0.48, h * 0.05);
+            // Right side up
+            chCtx.bezierCurveTo(w * 0.55, -h * 0.15, w * 0.5, -h * 0.4, w * 0.3, -h * 0.55);
+            // Top right curve to pinch area
+            chCtx.bezierCurveTo(w * 0.15, -h * 0.6, -w * 0.05, -h * 0.62, -w * 0.2, -h * 0.55);
+            // Left side down with pinch (two humps with center dip at ~x=-w*0.1)
+            chCtx.bezierCurveTo(-w * 0.32, -h * 0.5, -w * 0.18, -h * 0.6, -w * 0.1, -h * 0.58);
+            chCtx.bezierCurveTo(-w * 0.02, -h * 0.55, -w * 0.12, -h * 0.6, -w * 0.22, -h * 0.55);
+            chCtx.bezierCurveTo(-w * 0.38, -h * 0.48, -w * 0.5, -h * 0.2, -w * 0.5, h * 0.05);
+            chCtx.closePath();
             chCtx.fill();
 
-            // Top highlight (simple, clean)
-            const highlightGrad = chCtx.createLinearGradient(0, -h, 0, -h * 0.4);
-            highlightGrad.addColorStop(0, 'rgba(255,255,255,0.5)');
-            highlightGrad.addColorStop(1, 'rgba(255,255,255,0)');
-            chCtx.fillStyle = highlightGrad;
+            // Pinch highlight line (subtle)
+            chCtx.strokeStyle = '#D94A7E';
+            chCtx.lineWidth = 1.2;
+            chCtx.lineCap = 'round';
+            chCtx.globalAlpha = 0.5;
             chCtx.beginPath();
-            chCtx.roundRect(-w/2 + 3, -h + 3, w - 6, h * 0.5, r - 3);
-            chCtx.fill();
+            chCtx.moveTo(-w * 0.18, -h * 0.55);
+            chCtx.quadraticCurveTo(-w * 0.1, -h * 0.62, -w * 0.02, -h * 0.55);
+            chCtx.stroke();
+            chCtx.globalAlpha = 1;
 
-            // Simple cute face
-            const faceColor = '#a85a7c';
+            // FACE - in lower half, centered
+            const faceColor = '#1a1a2e';
+            const eyeY = -h * 0.28;
+            const eyeRx = w * 0.16;
+            const eyeRy = h * 0.22;
 
-            // Eyes - just two simple dots
+            // Left eye (slightly lower)
+            const leftEyeX = -w * 0.24;
             chCtx.fillStyle = faceColor;
             chCtx.beginPath();
-            chCtx.arc(-w * 0.22, -h * 0.35, 4, 0, Math.PI * 2);
+            chCtx.ellipse(leftEyeX, eyeY, eyeRx, eyeRy, 0, 0, Math.PI * 2);
             chCtx.fill();
-            chCtx.beginPath();
-            chCtx.arc(w * 0.22, -h * 0.35, 4, 0, Math.PI * 2);
-            chCtx.fill();
-
-            // Tiny white dot in eyes (life)
+            // Left eye highlights
             chCtx.fillStyle = '#fff';
             chCtx.beginPath();
-            chCtx.arc(-w * 0.23, -h * 0.36, 1.5, 0, Math.PI * 2);
+            chCtx.ellipse(leftEyeX - eyeRx * 0.35, eyeY - eyeRy * 0.35, eyeRx * 0.3, eyeRy * 0.3, 0, 0, Math.PI * 2);
             chCtx.fill();
             chCtx.beginPath();
-            chCtx.arc(w * 0.21, -h * 0.36, 1.5, 0, Math.PI * 2);
+            chCtx.ellipse(leftEyeX + eyeRx * 0.25, eyeY + eyeRy * 0.25, eyeRx * 0.15, eyeRy * 0.15, 0, 0, Math.PI * 2);
             chCtx.fill();
 
-            // Blush - simple circles
-            chCtx.fillStyle = 'rgba(244, 114, 182, 0.35)';
+            // Right eye (slightly higher - asymmetric)
+            const rightEyeX = w * 0.26;
+            const rightEyeY = eyeY - h * 0.03;
+            chCtx.fillStyle = faceColor;
             chCtx.beginPath();
-            chCtx.arc(-w * 0.35, -h * 0.2, 7, 0, Math.PI * 2);
+            chCtx.ellipse(rightEyeX, rightEyeY, eyeRx, eyeRy, 0, 0, Math.PI * 2);
+            chCtx.fill();
+            // Right eye highlights
+            chCtx.fillStyle = '#fff';
+            chCtx.beginPath();
+            chCtx.ellipse(rightEyeX - eyeRx * 0.35, rightEyeY - eyeRy * 0.35, eyeRx * 0.3, eyeRy * 0.3, 0, 0, Math.PI * 2);
             chCtx.fill();
             chCtx.beginPath();
-            chCtx.arc(w * 0.35, -h * 0.2, 7, 0, Math.PI * 2);
+            chCtx.ellipse(rightEyeX + eyeRx * 0.25, rightEyeY + eyeRy * 0.25, eyeRx * 0.15, eyeRy * 0.15, 0, 0, Math.PI * 2);
             chCtx.fill();
 
-            // Simple happy mouth
+            // Smile - small "u" shape centered between eyes, a bit lower
+            const smileY = eyeY + h * 0.22;
             chCtx.strokeStyle = faceColor;
-            chCtx.lineWidth = 2;
+            chCtx.lineWidth = Math.max(2, w * 0.035);
             chCtx.lineCap = 'round';
             chCtx.beginPath();
-            chCtx.arc(0, -h * 0.1, 6, 0, Math.PI);
+            chCtx.moveTo(-w * 0.11, smileY);
+            chCtx.quadraticCurveTo(0, smileY + h * 0.08, w * 0.11, smileY);
             chCtx.stroke();
+
+            // Cheeks - three orange-red dashes per side, oblique ~60°
+            const cheekColor = '#E0503A';
+            chCtx.strokeStyle = cheekColor;
+            chCtx.lineWidth = Math.max(2, w * 0.03);
+            chCtx.lineCap = 'round';
+
+            // Left cheek dashes (below and outside left eye)
+            const leftCheekBaseX = leftEyeX - w * 0.12;
+            const leftCheekBaseY = eyeY + h * 0.18;
+            const dashLen = w * 0.1;
+            const dashAngle = Math.PI / 3; // 60 degrees
+            for (let i = 0; i < 3; i++) {
+                const offsetX = i * w * 0.045;
+                const offsetY = i * h * 0.025;
+                const x1 = leftCheekBaseX - offsetX;
+                const y1 = leftCheekBaseY + offsetY;
+                const x2 = x1 + Math.cos(dashAngle) * dashLen;
+                const y2 = y1 - Math.sin(dashAngle) * dashLen;
+                chCtx.beginPath();
+                chCtx.moveTo(x1, y1);
+                chCtx.lineTo(x2, y2);
+                chCtx.stroke();
+            }
+
+            // Right cheek dashes (below and outside right eye)
+            const rightCheekBaseX = rightEyeX + w * 0.12;
+            const rightCheekBaseY = rightEyeY + h * 0.18;
+            for (let i = 0; i < 3; i++) {
+                const offsetX = i * w * 0.045;
+                const offsetY = i * h * 0.025;
+                const x1 = rightCheekBaseX + offsetX;
+                const y1 = rightCheekBaseY + offsetY;
+                const x2 = x1 - Math.cos(dashAngle) * dashLen;
+                const y2 = y1 - Math.sin(dashAngle) * dashLen;
+                chCtx.beginPath();
+                chCtx.moveTo(x1, y1);
+                chCtx.lineTo(x2, y2);
+                chCtx.stroke();
+            }
 
             chCtx.restore();
 
