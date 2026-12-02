@@ -56,6 +56,9 @@
         @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
         @keyframes bomb-pulse { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 var(--danger-glow); } 50% { transform: scale(1.1); box-shadow: 0 0 20px 8px var(--danger-glow); } }
         @keyframes slide-up { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes grid-move { 0% { transform: translate(0, 0); } 100% { transform: translate(60px, 60px); } }
+        @keyframes card-entrance { from { opacity: 0; transform: translateY(40px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        @keyframes title-reveal { 0% { opacity: 0; transform: translateY(10px); filter: blur(4px); } 100% { opacity: 1; transform: translateY(0); filter: blur(0); } }
 
         body {
             font-family: 'Outfit', sans-serif;
@@ -80,16 +83,45 @@
                               linear-gradient(90deg, rgba(232, 121, 249, 0.03) 1px, transparent 1px);
             background-size: 60px 60px; animation: grid-move 20s linear infinite;
         }
-        @keyframes grid-move { 0% { transform: translate(0, 0); } 100% { transform: translate(60px, 60px); } }
         .orb { position: absolute; border-radius: 50%; filter: blur(80px); animation: float 8s ease-in-out infinite; }
         .orb-1 { width: 400px; height: 400px; background: var(--accent); top: -100px; left: -100px; opacity: 0.15; }
         .orb-2 { width: 300px; height: 300px; background: var(--success); bottom: -150px; right: -150px; opacity: 0.1; animation-delay: -4s; }
         .orb-3 { width: 200px; height: 200px; background: #fbbf24; top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0.05; animation-delay: -2s; animation-duration: 12s; }
 
-        .container { position: relative; z-index: 10; text-align: center; padding: 2rem; max-width: 500px; width: 100%; animation: fade-in-up 1s ease-out; }
-        .title { font-family: 'Space Grotesk', sans-serif; font-size: clamp(2.5rem, 8vw, 4rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 0.5rem;
-            background: linear-gradient(135deg, var(--fg) 0%, var(--accent) 50%, var(--success) 100%); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; animation: shimmer 3s ease-in-out infinite; }
-        .subtitle { font-size: clamp(1rem, 2.5vw, 1.25rem); color: var(--fg-muted); font-weight: 300; margin-bottom: 2rem; letter-spacing: 0.02em; }
+        .container { position: relative; z-index: 10; text-align: center; padding: 2rem; max-width: 500px; width: 100%; }
+
+        /* ===== GAME SELECTION SCREEN ===== */
+        .selection-screen { animation: fade-in-up 0.8s ease-out; }
+        .selection-title { font-family: 'Space Grotesk', sans-serif; font-size: clamp(2.5rem, 8vw, 4rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--fg) 0%, var(--accent) 50%, var(--success) 100%); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; animation: shimmer 3s ease-in-out infinite, title-reveal 0.8s ease-out; }
+        .selection-subtitle { font-size: clamp(1rem, 2.5vw, 1.25rem); color: var(--fg-muted); font-weight: 300; margin-bottom: 3rem; letter-spacing: 0.02em; animation: fade-in-up 0.8s ease-out 0.2s both; }
+
+        .game-cards { display: flex; flex-direction: column; gap: 1.5rem; margin-bottom: 2rem; }
+        .game-card { background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 2rem; cursor: pointer; transition: all 0.3s ease; position: relative; overflow: hidden; animation: card-entrance 0.6s ease-out backwards; }
+        .game-card:nth-child(1) { animation-delay: 0.3s; }
+        .game-card:nth-child(2) { animation-delay: 0.45s; }
+        .game-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--accent), var(--success), #fbbf24); background-size: 200% auto; animation: shimmer 2s linear infinite; opacity: 0; transition: opacity 0.3s ease; }
+        .game-card:hover { transform: translateY(-4px); box-shadow: 0 20px 50px -10px var(--accent-glow); border-color: var(--accent); }
+        .game-card:hover::before { opacity: 1; }
+        .game-card:focus-visible { outline: 2px solid var(--success); outline-offset: 3px; }
+
+        .game-card-icon { width: 64px; height: 64px; margin: 0 auto 1rem; display: flex; align-items: center; justify-content: center; }
+        .game-card-title { font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--fg); margin-bottom: 0.5rem; }
+        .game-card-desc { font-size: 0.95rem; color: var(--fg-muted); line-height: 1.6; margin-bottom: 1rem; }
+        .game-card-tags { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; }
+        .game-tag { background: rgba(232, 121, 249, 0.15); color: var(--accent); padding: 4px 12px; border-radius: 20px; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; font-family: 'Space Grotesk', sans-serif; }
+
+        .selection-hint { font-size: 0.85rem; color: var(--fg-muted); font-weight: 300; animation: fade-in-up 0.8s ease-out 0.6s both; }
+
+        /* ===== GAME SCREEN ===== */
+        .game-screen { display: none; animation: fade-in-up 0.5s ease-out; }
+        .game-screen.active { display: block; }
+
+        .game-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; gap: 1rem; flex-wrap: wrap; }
+        .game-title { font-family: 'Space Grotesk', sans-serif; font-size: clamp(1.5rem, 5vw, 2.2rem); font-weight: 700; letter-spacing: -0.02em; background: linear-gradient(135deg, var(--accent) 0%, var(--success) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .back-btn { padding: 10px 20px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; color: var(--fg); font-family: 'Outfit', sans-serif; font-size: 0.9rem; font-weight: 500; cursor: pointer; transition: all 0.2s ease; }
+        .back-btn:hover { background: var(--bg-elevated); border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+        .back-btn:focus-visible { outline: 2px solid var(--success); outline-offset: 2px; }
 
         .game-area { position: relative; width: 100%; aspect-ratio: 1; max-width: 400px; margin: 0 auto 2rem; }
         .game-canvas { width: 100%; height: 100%; border-radius: 24px; background: var(--card); border: 1px solid var(--border);
@@ -174,6 +206,12 @@
         .particles { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
         .particle { position: absolute; width: 8px; height: 8px; border-radius: 50%; pointer-events: none; }
 
+        /* Catch game specific */
+        .catcher { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); width: 80px; height: 40px; pointer-events: none; z-index: 10; }
+        .catcher svg { width: 100%; height: 100%; }
+        .falling-object { position: absolute; pointer-events: none; z-index: 5; transition: transform 0.02s linear; }
+        .falling-object svg { width: 100%; height: 100%; display: block; }
+
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }
     </style>
 </head>
@@ -184,34 +222,113 @@
     <div class="particles" id="particles"></div>
 
     <div class="container">
-        <h1 class="title">Stardust</h1>
-        <p class="subtitle">Cattura le stelle, evita le bombe<br><span class="secret-hint">↑↑↓↓←→←→BA</span> per un segreto</p>
+        <!-- GAME SELECTION SCREEN -->
+        <div class="selection-screen" id="selectionScreen">
+            <h1 class="selection-title">Per Anna 💫</h1>
+            <p class="selection-subtitle">Scegli un gioco, tesoro mio</p>
 
-        <div class="game-area">
-            <div class="hud">
-                <div class="hud-box"><span class="hud-label">Punteggio</span><span class="hud-value" id="score">0</span></div>
-                <div class="hud-box level"><span class="hud-label">Livello</span><span class="hud-value" id="level">1</span></div>
-                <div class="hud-box"><span class="hud-label">Vite</span>
-                    <div class="lives-display" id="lives">
-                        <div class="heart"><svg viewBox="0 0 24 24" fill="var(--danger)" stroke="var(--danger)" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
-                        <div class="heart"><svg viewBox="0 0 24 24" fill="var(--danger)" stroke="var(--danger)" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
-                        <div class="heart"><svg viewBox="0 0 24 24" fill="var(--danger)" stroke="var(--danger)" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+            <div class="game-cards">
+                <button class="game-card" data-game="stardust" aria-label="Gioca a Stardust - Cattura le stelle">
+                    <div class="game-card-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color: var(--accent); width: 100%; height: 100%;">
+                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                        </svg>
                     </div>
-                </div>
+                    <h3 class="game-card-title">Stardust ✨</h3>
+                    <p class="game-card-desc">Clicca le stelle che fluttuano, evita le bombe. Un classico arcade romantico.</p>
+                    <div class="game-card-tags">
+                        <span class="game-tag">Click/Tap</span>
+                        <span class="game-tag">20 Livelli</span>
+                        <span class="game-tag">Segreti</span>
+                    </div>
+                </button>
+
+                <button class="game-card" data-game="catch" aria-label="Gioca a Cuori Cadenti - Cattura i cuori">
+                    <div class="game-card-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color: var(--danger); width: 100%; height: 100%;">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                            <path d="M12 3v18M3 12h18" stroke="currentColor" stroke-linecap="round" stroke-width="1" opacity="0.5"/>
+                        </svg>
+                    </div>
+                    <h3 class="game-card-title">Cuori Cadenti 💖</h3>
+                    <p class="game-card-desc">Muovi il cestino e cattura i cuori che cadono. Evita quelli neri! Più dinamico e divertente.</p>
+                    <div class="game-card-tags">
+                        <span class="game-tag">Mouse/Tilt</span>
+                        <span class="game-tag">20 Livelli</span>
+                        <span class="game-tag">Combo</span>
+                    </div>
+                </button>
             </div>
-            <canvas class="game-canvas" id="canvas" aria-label="Area di gioco: clicca le stelle, evita le bombe"></canvas>
-            <div class="game-over-overlay" id="gameOverOverlay">
-                <h2 class="game-over-title">Game Over</h2>
-                <p class="game-over-score">Punteggio finale: <span id="finalScore">0</span></p>
-                <button class="game-over-btn" id="restartBtn">Rigioca</button>
-            </div>
+
+            <p class="selection-hint"><kbd>Konami</kbd> (<kbd>↑↑↓↓←→←→BA</kbd>) per un segreto ovunque 💖</p>
         </div>
 
-        <p class="hint">
-            <kbd>Click</kbd>/<kbd>Tap</kbd> stelle <span style="color:var(--success)">✦</span> · Evita bombe <span style="color:var(--danger)">⬤</span> · <kbd>Spazio</kbd> pausa · <kbd>Konami</kbd> segreto
-        </p>
+        <!-- STAR DUST GAME SCREEN -->
+        <div class="game-screen" id="stardustScreen" data-game="stardust">
+            <div class="game-header">
+                <h2 class="game-title">Stardust ✨</h2>
+                <button class="back-btn" id="backFromStardust">← Menu</button>
+            </div>
+
+            <div class="game-area">
+                <div class="hud">
+                    <div class="hud-box"><span class="hud-label">Punteggio</span><span class="hud-value" id="sdScore">0</span></div>
+                    <div class="hud-box level"><span class="hud-label">Livello</span><span class="hud-value" id="sdLevel">1</span></div>
+                    <div class="hud-box"><span class="hud-label">Vite</span>
+                        <div class="lives-display" id="sdLives">
+                            <div class="heart"><svg viewBox="0 0 24 24" fill="var(--danger)" stroke="var(--danger)" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+                            <div class="heart"><svg viewBox="0 0 24 24" fill="var(--danger)" stroke="var(--danger)" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+                            <div class="heart"><svg viewBox="0 0 24 24" fill="var(--danger)" stroke="var(--danger)" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+                        </div>
+                    </div>
+                </div>
+                <canvas class="game-canvas" id="sdCanvas" aria-label="Area di gioco: clicca le stelle, evita le bombe"></canvas>
+                <div class="game-over-overlay" id="sdGameOverOverlay">
+                    <h2 class="game-over-title">Game Over</h2>
+                    <p class="game-over-score">Punteggio finale: <span id="sdFinalScore">0</span></p>
+                    <button class="game-over-btn" id="sdRestartBtn">Rigioca</button>
+                </div>
+            </div>
+
+            <p class="hint">
+                <kbd>Click</kbd>/<kbd>Tap</kbd> stelle <span style="color:var(--success)">✦</span> · Evita bombe <span style="color:var(--danger)">⬤</span> · <kbd>Spazio</kbd> pausa · <kbd>Konami</kbd> segreto
+            </p>
+        </div>
+
+        <!-- CATCHING GAME SCREEN -->
+        <div class="game-screen" id="catchScreen" data-game="catch">
+            <div class="game-header">
+                <h2 class="game-title">Cuori Cadenti 💖</h2>
+                <button class="back-btn" id="backFromCatch">← Menu</button>
+            </div>
+
+            <div class="game-area">
+                <div class="hud">
+                    <div class="hud-box"><span class="hud-label">Punteggio</span><span class="hud-value" id="chScore">0</span></div>
+                    <div class="hud-box level"><span class="hud-label">Livello</span><span class="hud-value" id="chLevel">1</span></div>
+                    <div class="hud-box"><span class="hud-label">Vite</span>
+                        <div class="lives-display" id="chLives">
+                            <div class="heart"><svg viewBox="0 0 24 24" fill="var(--danger)" stroke="var(--danger)" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+                            <div class="heart"><svg viewBox="0 0 24 24" fill="var(--danger)" stroke="var(--danger)" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+                            <div class="heart"><svg viewBox="0 0 24 24" fill="var(--danger)" stroke="var(--danger)" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+                        </div>
+                    </div>
+                </div>
+                <canvas class="game-canvas" id="chCanvas" aria-label="Area di gioco: muovi il cestino per catturare i cuori"></canvas>
+                <div class="game-over-overlay" id="chGameOverOverlay">
+                    <h2 class="game-over-title">Game Over</h2>
+                    <p class="game-over-score">Punteggio finale: <span id="chFinalScore">0</span></p>
+                    <button class="game-over-btn" id="chRestartBtn">Rigioca</button>
+                </div>
+            </div>
+
+            <p class="hint">
+                <kbd>Mouse</kbd>/<kbd>Touch</kbd> muovi cestino · Cattura cuori <span style="color:var(--danger)">♥</span> · Evita neri <span style="color:var(--fg-muted)">♥</span> · <kbd>Spazio</kbd> pausa · <kbd>Konami</kbd> segreto
+            </p>
+        </div>
     </div>
 
+    <!-- SHARED EASTER EGG MODAL -->
     <div class="modal-overlay" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
         <div class="modal">
             <svg class="modal-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color: var(--accent);">
@@ -229,208 +346,76 @@
     </div>
 
     <script>
-        // ===== GAME CONFIG =====
+        // ===== SHARED CONFIG & MESSAGES =====
         const MAX_LIVES = 3;
-        const LEVEL_THRESHOLDS = [0, 100, 250, 450, 700, 1000, 1400, 1900, 2500, 3200, 4000, 4900, 5900, 7000, 8200, 9500, 10900, 12400, 14000, 15700]; // 20 levels
+        const LEVEL_THRESHOLDS = [0, 100, 250, 450, 700, 1000, 1400, 1900, 2500, 3200, 4000, 4900, 5900, 7000, 8200, 9500, 10900, 12400, 14000, 15700];
 
-        // Sweet messages for each level (1-20)
         const LEVEL_MESSAGES = [
-            "Sei la mia picci! 😊✨",                                  // 1
-            "Sei stupenda, davvero. 🌸",                               // 2
-            "Sei proprio splendida. 🌟",                               // 3
-            "Sei un tesoro. 💎",                                       // 4
-            "Sei una stella. ⭐",                                      // 5
-            "Adoro la tua linguetta! 😄",                              // 6
-            "Adoro le tue labbra piccine. 🙈",                         // 7
-            "Mi fai sempre sorridere. 😁",                             // 8
-            "Mi sa che mi manchi un pochino. 🥺",                      // 9
-            "Sei una ragazza stupenda! 💫",                            // 10 - phone number prompt
-            "Sei la più bella. ✨",                                    // 11
-            "Sei bella come la luna. 🌙",                              // 12
-            "Sei bella come il tramonto sui monti. 🏔️🌅",             // 13
-            "Sei bella come l'alba al mare. 🌊☀️",                     // 14
-            "Mi piace tanto il tuo sorriso. 😊",                       // 15
-            "Con te sto proprio bene. 🍀",                             // 16
-            "Mi metti sempre di buon umore. 🌈",                       // 17
-            "Pensarti mi fa sorridere. 💭",                            // 18
-            "Quasi al traguardo, ci siamo quasi... 🏁👀",              // 19
-            "VENTI! 🎉 Ecco la mia dedica per te... 💌"                // 20 - dedication
+            "",                                                     // 1
+            "Sei la mia picci! 😊✨",                               // 2
+            "Sei stupenda, davvero. 🌸",                            // 3
+            "Sei proprio splendida. 🌟",                            // 4
+            "Sei un tesoro. 💎",                                    // 5
+            "Sei una stella. ⭐",                                   // 6
+            "Adoro la tua linguetta! 😄",                           // 7
+            "Adoro le tue labbra piccine. 🙈",                      // 8
+            "Mi fai sempre sorridere. 😁",                          // 9
+            "Mi sa che mi manchi un pochino. 🥺",                   // 10
+            "Sei una ragazza stupenda! 💫",                         // 11 - phone
+            "Sei la più bella. ✨",                                 // 12
+            "Sei bella come la luna. 🌙",                           // 13
+            "Sei bella come il tramonto sui monti. 🏔️🌅",           // 14
+            "Sei bella come l'alba al mare. 🌊☀️",                  // 15
+            "Mi piace tanto il tuo sorriso. 😊",                    // 16
+            "Mi metti sempre di buon umore. 🌈",                    // 17
+            "Pensarti mi fa sorridere. 💭",                         // 18
+            "Quasi al traguardo, ci siamo quasi... 🏁👀",           // 19
+            "VENTI! 🎉 Ecco la mia dedica per te... 💌"             // 20 - dedication
         ];
 
-        // ===== DOM =====
-        const canvas = document.getElementById('canvas');
-        const ctx = canvas.getContext('2d');
-        const scoreEl = document.getElementById('score');
-        const levelEl = document.getElementById('level');
-        const livesEl = document.getElementById('lives');
-        const particlesContainer = document.getElementById('particles');
-        const modal = document.getElementById('modal');
-        const closeModal = document.getElementById('closeModal');
-        const gameOverOverlay = document.getElementById('gameOverOverlay');
-        const finalScoreEl = document.getElementById('finalScore');
-        const restartBtn = document.getElementById('restartBtn');
-        const konamiHint = document.getElementById('konamiHint');
-
-        // ===== STATE =====
-        let score = 0;
-        let level = 1;
-        let lives = MAX_LIVES;
-        let gameObjects = []; // stars and bombs
-        let animationId = null;
-        let isPaused = false;
-        let isGameOver = false;
-        let lastSpawn = 0;
-        let lastTime = 0;
-        let konamiHintShown = false;
-
-        // Colors
+        const HEART_COLORS = ['#e879f9', '#f472b6', '#fb7185', '#fbbf24', '#22d3ee', '#a78bfa', '#34d399', '#fb923c'];
+        const BLACK_HEART_COLOR = '#1a1a2e';
         const STAR_COLORS = ['#e879f9', '#22d3ee', '#fbbf24', '#f472b6', '#a78bfa', '#34d399', '#fb923c', '#60a5fa'];
         const BOMB_COLOR = '#f87171';
         const BOMB_FUSE_COLOR = '#fbbf24';
 
-        // ===== CLASSES =====
-        class Star {
-            constructor() { this.reset(); this.age = Math.random() * this.life; }
-            reset() {
-                const w = canvas.clientWidth;
-                this.x = Math.random() * (w - 60) + 30;
-                this.y = Math.random() * (w - 60) + 30;
-                this.baseSize = 16 + Math.random() * 10;
-                this.size = this.baseSize;
-                this.vx = (Math.random() - 0.5) * 0.4 * (0.8 + level * 0.05);
-                this.vy = (Math.random() - 0.5) * 0.4 * (0.8 + level * 0.05);
-                this.color = STAR_COLORS[Math.floor(Math.random() * STAR_COLORS.length)];
-                this.life = 3500 - Math.min(1500, level * 150) + Math.random() * 1500;
-                this.age = 0;
-                this.opacity = 1;
-                this.pulsePhase = Math.random() * Math.PI * 2;
-                this.rotation = 0;
-                this.rotationSpeed = (Math.random() - 0.5) * 0.002;
-                this.glowSize = this.baseSize * 2.2;
-                this.type = 'star';
-            }
-            update(dt) {
-                this.age += dt;
-                this.pulsePhase += dt * 0.004;
-                this.rotation += this.rotationSpeed * dt;
-                this.size = this.baseSize + Math.sin(this.pulsePhase) * 2.5;
-                this.x += this.vx; this.y += this.vy;
-                const p = 30, max = canvas.clientWidth - p;
-                if (this.x < p || this.x > max) this.vx *= -1;
-                if (this.y < p || this.y > max) this.vy *= -1;
-                this.x = Math.max(p, Math.min(max, this.x));
-                this.y = Math.max(p, Math.min(max, this.y));
-                const ratio = this.age / this.life;
-                if (ratio > 0.7) this.opacity = 1 - (ratio - 0.7) / 0.3;
-                return this.age < this.life;
-            }
-            draw() {
-                if (this.opacity <= 0) return;
-                ctx.save(); ctx.translate(this.x, this.y); ctx.rotate(this.rotation);
-                const g = ctx.createRadialGradient(0, 0, 0, 0, 0, this.glowSize);
-                g.addColorStop(0, this.color + '40'); g.addColorStop(1, this.color + '00');
-                ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, this.glowSize, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = this.color; ctx.globalAlpha = this.opacity;
-                // Draw 5-pointed star
-                ctx.beginPath();
-                for (let i = 0; i < 5; i++) {
-                    const angle = (i * 2 * Math.PI / 5) - Math.PI / 2;
-                    const r = i % 2 === 0 ? this.size : this.size * 0.45;
-                    const x = Math.cos(angle) * r;
-                    const y = Math.sin(angle) * r;
-                    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-                }
-                ctx.closePath(); ctx.fill();
-                // Inner glow
-                ctx.globalAlpha = this.opacity * 0.5; ctx.fillStyle = '#fff';
-                ctx.beginPath(); ctx.arc(0, 0, this.size * 0.25, 0, Math.PI * 2); ctx.fill();
-                ctx.restore();
-            }
-            contains(px, py) {
-                const dx = px - this.x, dy = py - this.y;
-                return dx * dx + dy * dy <= this.size * this.size;
-            }
-        }
+        // ===== DOM ELEMENTS =====
+        const selectionScreen = document.getElementById('selectionScreen');
+        const stardustScreen = document.getElementById('stardustScreen');
+        const catchScreen = document.getElementById('catchScreen');
+        const gameCards = document.querySelectorAll('.game-card');
+        const backBtns = document.querySelectorAll('.back-btn');
+        const particlesContainer = document.getElementById('particles');
+        const modal = document.getElementById('modal');
+        const closeModal = document.getElementById('closeModal');
+        const konamiHint = document.getElementById('konamiHint');
 
-        class Bomb {
-            constructor() { this.reset(); }
-            reset() {
-                const w = canvas.clientWidth;
-                this.x = Math.random() * (w - 80) + 40;
-                this.y = Math.random() * (w - 80) + 40;
-                this.baseSize = 22 + Math.random() * 8;
-                this.size = this.baseSize;
-                this.vx = (Math.random() - 0.5) * 0.6 * (0.7 + level * 0.06);
-                this.vy = (Math.random() - 0.5) * 0.6 * (0.7 + level * 0.06);
-                this.life = 4000 - Math.min(2000, level * 200) + Math.random() * 2000;
-                this.age = 0;
-                this.opacity = 1;
-                this.pulsePhase = 0;
-                this.rotation = 0;
-                this.rotationSpeed = (Math.random() - 0.5) * 0.0015;
-                this.fuseLength = 18;
-                this.fuseAngle = -Math.PI / 4;
-                this.fuseBurn = 0;
-                this.warning = false;
-                this.type = 'bomb';
-            }
-            update(dt) {
-                this.age += dt;
-                this.pulsePhase += dt * 0.008;
-                this.rotation += this.rotationSpeed * dt;
-                this.size = this.baseSize + Math.sin(this.pulsePhase) * 3;
-                this.x += this.vx; this.y += this.vy;
-                const p = 40, max = canvas.clientWidth - p;
-                if (this.x < p || this.x > max) this.vx *= -1;
-                if (this.y < p || this.y > max) this.vy *= -1;
-                this.x = Math.max(p, Math.min(max, this.x));
-                this.y = Math.max(p, Math.min(max, this.y));
-                const ratio = this.age / this.life;
-                this.fuseBurn = ratio;
-                this.warning = ratio > 0.75;
-                if (this.warning) this.opacity = 0.7 + 0.3 * Math.sin(this.age * 0.02);
-                return this.age < this.life;
-            }
-            draw() {
-                if (this.opacity <= 0) return;
-                ctx.save(); ctx.translate(this.x, this.y); ctx.rotate(this.rotation);
-                // Glow pulse when warning
-                if (this.warning) {
-                    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, this.size * 2.5);
-                    g.addColorStop(0, BOMB_COLOR + '60'); g.addColorStop(1, BOMB_COLOR + '00');
-                    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, this.size * 2.5, 0, Math.PI * 2); ctx.fill();
-                }
-                // Bomb body
-                ctx.fillStyle = '#1a1a2e'; ctx.globalAlpha = this.opacity;
-                ctx.beginPath(); ctx.arc(0, 0, this.size, 0, Math.PI * 2); ctx.fill();
-                // Highlight
-                ctx.fillStyle = '#333'; ctx.beginPath(); ctx.arc(-this.size * 0.25, -this.size * 0.25, this.size * 0.35, 0, Math.PI * 2); ctx.fill();
-                // Fuse
-                const fuseX = this.size * 0.6, fuseY = -this.size * 0.7;
-                ctx.strokeStyle = BOMB_FUSE_COLOR; ctx.lineWidth = 3; ctx.lineCap = 'round';
-                ctx.beginPath(); ctx.moveTo(fuseX, fuseY);
-                const fuseEndX = fuseX + Math.cos(this.fuseAngle) * this.fuseLength * (1 - this.fuseBurn);
-                const fuseEndY = fuseY + Math.sin(this.fuseAngle) * this.fuseLength * (1 - this.fuseBurn);
-                ctx.quadraticCurveTo(fuseX + 5, fuseY - 8, fuseEndX, fuseEndY); ctx.stroke();
-                // Spark at fuse end
-                if (this.fuseBurn < 0.95 && Math.random() < 0.3) {
-                    ctx.fillStyle = BOMB_FUSE_COLOR; ctx.globalAlpha = this.opacity;
-                    ctx.beginPath(); ctx.arc(fuseEndX, fuseEndY, 2 + Math.random() * 2, 0, Math.PI * 2); ctx.fill();
-                }
-                // Warning blink
-                if (this.warning) {
-                    ctx.fillStyle = BOMB_COLOR; ctx.globalAlpha = 0.5 + 0.5 * Math.sin(this.age * 0.05);
-                    ctx.beginPath(); ctx.arc(0, 0, this.size * 1.3, 0, Math.PI * 2); ctx.fill();
-                }
-                ctx.restore();
-            }
-            contains(px, py) {
-                const dx = px - this.x, dy = py - this.y;
-                return dx * dx + dy * dy <= this.size * this.size;
-            }
-        }
+        // Stardust elements
+        const sdCanvas = document.getElementById('sdCanvas');
+        const sdCtx = sdCanvas.getContext('2d');
+        const sdScoreEl = document.getElementById('sdScore');
+        const sdLevelEl = document.getElementById('sdLevel');
+        const sdLivesEl = document.getElementById('sdLives');
+        const sdGameOverOverlay = document.getElementById('sdGameOverOverlay');
+        const sdFinalScoreEl = document.getElementById('sdFinalScore');
+        const sdRestartBtn = document.getElementById('sdRestartBtn');
 
-        // ===== EFFECTS =====
+        // Catch elements
+        const chCanvas = document.getElementById('chCanvas');
+        const chCtx = chCanvas.getContext('2d');
+        const chScoreEl = document.getElementById('chScore');
+        const chLevelEl = document.getElementById('chLevel');
+        const chLivesEl = document.getElementById('chLives');
+        const chGameOverOverlay = document.getElementById('chGameOverOverlay');
+        const chFinalScoreEl = document.getElementById('chFinalScore');
+        const chRestartBtn = document.getElementById('chRestartBtn');
+
+        // ===== STATE =====
+        let currentGame = null; // 'stardust' or 'catch'
+        let konamiHintShown = false;
+        let konamiHintTimer = null;
+
+        // ===== UTILITIES =====
         function createBurst(x, y, color, count = 14) {
             for (let i = 0; i < count; i++) {
                 const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
@@ -452,7 +437,6 @@
         }
 
         function createBombExplosion(x, y) {
-            // Big red explosion
             for (let i = 0; i < 20; i++) {
                 const angle = (Math.PI * 2 * i) / 20 + Math.random() * 0.3;
                 const speed = 3 + Math.random() * 4;
@@ -470,86 +454,14 @@
                 p.style.animation = `particle-burst ${life}ms ease-out forwards`;
                 setTimeout(() => p.remove(), life);
             }
-            // Screen shake
-            canvas.style.animation = 'shake 0.4s ease-out';
-            setTimeout(() => canvas.style.animation = '', 400);
         }
 
-        function updateHearts() {
+        function updateHearts(livesEl, lives) {
             const hearts = livesEl.querySelectorAll('.heart');
             hearts.forEach((h, i) => {
                 if (i >= lives) h.classList.add('lost');
                 else h.classList.remove('lost');
             });
-        }
-
-        function loseLife() {
-            if (isGameOver) return;
-            lives--;
-            updateHearts();
-            if (lives <= 0) {
-                gameOver();
-            }
-        }
-
-        function gameOver() {
-            isGameOver = true;
-            finalScoreEl.textContent = score;
-            gameOverOverlay.classList.add('active');
-            canvas.classList.add('game-over');
-        }
-
-        function restart() {
-            score = 0; level = 1; lives = MAX_LIVES; isGameOver = false;
-            gameObjects = []; lastSpawn = 0;
-            scoreEl.textContent = '0'; levelEl.textContent = '1';
-            updateHearts();
-            gameOverOverlay.classList.remove('active');
-            canvas.classList.remove('game-over');
-            lastTime = performance.now();
-            animationId = requestAnimationFrame(gameLoop);
-        }
-
-        // ===== SPAWN LOGIC =====
-        function spawnObject() {
-            if (isPaused || isGameOver) return;
-            // Bomb chance increases with level: 5% base + 2% per level, max 25%
-            const bombChance = Math.min(0.25, 0.05 + (level - 1) * 0.02);
-            if (Math.random() < bombChance) {
-                gameObjects.push(new Bomb());
-            } else {
-                gameObjects.push(new Star());
-            }
-        }
-
-        // ===== LEVEL PROGRESSION =====
-        let lastLevel = 1;
-
-        function checkLevelUp() {
-            const nextLevelScore = LEVEL_THRESHOLDS[level] || LEVEL_THRESHOLDS[LEVEL_THRESHOLDS.length - 1] + (level - 9) * 800;
-            if (score >= nextLevelScore && level < 20) {
-                level++;
-                levelEl.textContent = level;
-                // Restore lives on level up!
-                lives = MAX_LIVES;
-                updateHearts();
-
-                // Visual feedback
-                levelEl.parentElement.style.animation = 'heart-beat 0.5s ease-out';
-                setTimeout(() => levelEl.parentElement.style.animation = '', 500);
-
-                // Show level up message
-                showLevelUpMessage(level);
-
-                // Special level events
-                if (level === 10) {
-                    setTimeout(() => showPhoneNumberPopup(), 800);
-                } else if (level === 20) {
-                    setTimeout(() => showDedicationPopup(), 800);
-                }
-
-                lastLevel = level;
-            }
         }
 
         function showLevelUpMessage(lvl) {
@@ -633,88 +545,6 @@
             };
         }
 
-        // ===== GAME LOOP =====
-        function gameLoop(time) {
-            if (isPaused && !isGameOver) {
-                animationId = requestAnimationFrame(gameLoop);
-                return;
-            }
-            const dt = time - lastTime;
-            lastTime = time;
-
-            ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
-
-            // Spawn
-            const spawnRate = Math.max(600, 1400 - level * 70);
-            if (time - lastSpawn > spawnRate) {
-                spawnObject(); lastSpawn = time;
-            }
-
-            // Update & draw
-            gameObjects = gameObjects.filter(obj => {
-                const alive = obj.update(dt);
-                obj.draw();
-                // Auto-remove expired bombs (they explode on their own in real game, here just disappear)
-                if (!alive && obj.type === 'bomb') {
-                    // Bomb expired naturally - no penalty
-                }
-                return alive;
-            });
-
-            checkLevelUp();
-            animationId = requestAnimationFrame(gameLoop);
-        }
-
-        // ===== INPUT =====
-        function handlePointer(e) {
-            if (isPaused || isGameOver) return;
-            const rect = canvas.getBoundingClientRect();
-            const x = (e.clientX || e.touches?.[0]?.clientX) - rect.left;
-            const y = (e.clientY || e.touches?.[0]?.clientY) - rect.top;
-
-            // Check bombs first (priority)
-            for (let i = gameObjects.length - 1; i >= 0; i--) {
-                const obj = gameObjects[i];
-                if (obj.type === 'bomb' && obj.contains(x, y)) {
-                    // Hit bomb!
-                    createBombExplosion(rect.left + obj.x, rect.top + obj.y);
-                    gameObjects.splice(i, 1);
-                    loseLife();
-                    return;
-                }
-            }
-            // Then stars
-            for (let i = gameObjects.length - 1; i >= 0; i--) {
-                const obj = gameObjects[i];
-                if (obj.type === 'star' && obj.contains(x, y)) {
-                    score += 10 * level;
-                    scoreEl.textContent = score;
-                    createBurst(rect.left + obj.x, rect.top + obj.y, obj.color);
-                    gameObjects.splice(i, 1);
-                    break;
-                }
-            }
-        }
-
-        canvas.addEventListener('click', handlePointer);
-        canvas.addEventListener('touchstart', e => { e.preventDefault(); handlePointer(e); }, { passive: false });
-
-        document.addEventListener('keydown', e => {
-            if (e.code === 'Space' && !modal.classList.contains('active') && !gameOverOverlay.classList.contains('active')) {
-                e.preventDefault(); isPaused = !isPaused;
-            }
-        });
-
-        restartBtn.addEventListener('click', restart);
-        document.addEventListener('keydown', e => {
-            if (e.key === 'Enter' && gameOverOverlay.classList.contains('active')) restart();
-        });
-
-        // ===== KONAMI EASTER EGG =====
-        const konamiCode = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','KeyB','KeyA'];
-        let konamiIndex = 0;
-        let konamiHintTimer = null;
-
         function showKonamiHint() {
             if (konamiHintShown) return;
             konamiHintShown = true;
@@ -723,8 +553,21 @@
             konamiHintTimer = setTimeout(() => konamiHint.classList.remove('show'), 5000);
         }
 
+        function triggerEasterEgg() {
+            const rect = (currentGame === 'stardust' ? sdCanvas : chCanvas).getBoundingClientRect();
+            const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+            STAR_COLORS.forEach((c, i) => setTimeout(() => createBurst(cx, cy, c, 18), i * 60));
+            setTimeout(() => { modal.classList.add('active'); closeModal.focus(); }, 400);
+        }
+
+        // ===== KONAMI CODE =====
+        const konamiCode = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','KeyB','KeyA'];
+        let konamiIndex = 0;
+
         document.addEventListener('keydown', e => {
-            if (modal.classList.contains('active') || gameOverOverlay.classList.contains('active')) return;
+            if (modal.classList.contains('active') ||
+                sdGameOverOverlay.classList.contains('active') ||
+                chGameOverOverlay.classList.contains('active')) return;
             if (e.code === konamiCode[konamiIndex]) {
                 konamiIndex++;
                 if (konamiIndex >= 4 && !konamiHintShown) showKonamiHint();
@@ -734,11 +577,13 @@
             }
         });
 
-        // Touch konami (swipe pattern)
+        // Touch konami
         let touchSeq = [], lastTouch = 0;
         const touchKonami = ['up','up','down','down','left','right','left','right','tap','tap'];
         document.addEventListener('touchstart', e => {
-            if (modal.classList.contains('active') || gameOverOverlay.classList.contains('active')) return;
+            if (modal.classList.contains('active') ||
+                sdGameOverOverlay.classList.contains('active') ||
+                chGameOverOverlay.classList.contains('active')) return;
             const now = Date.now();
             if (now - lastTouch > 2500) touchSeq = [];
             lastTouch = now;
@@ -757,26 +602,490 @@
             }
         });
 
-        function triggerEasterEgg() {
-            const rect = canvas.getBoundingClientRect();
-            const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
-            STAR_COLORS.forEach((c, i) => setTimeout(() => createBurst(cx, cy, c, 18), i * 60));
-            setTimeout(() => { modal.classList.add('active'); closeModal.focus(); }, 400);
-        }
-
         closeModal.addEventListener('click', () => modal.classList.remove('active'));
         modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('active'); });
         document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('active')) modal.classList.remove('active'); });
 
-        // ===== INIT =====
-        function resize() {
-            const r = canvas.getBoundingClientRect();
-            canvas.width = r.width * devicePixelRatio;
-            canvas.height = r.height * devicePixelRatio;
-            ctx.scale(devicePixelRatio, devicePixelRatio);
+        // ===== NAVIGATION =====
+        function showSelection() {
+            selectionScreen.style.display = 'block';
+            stardustScreen.classList.remove('active');
+            catchScreen.classList.remove('active');
+            currentGame = null;
+            stopAllGames();
+            // Reset animations
+            selectionScreen.style.animation = 'none';
+            selectionScreen.offsetHeight; // trigger reflow
+            selectionScreen.style.animation = 'fade-in-up 0.8s ease-out';
         }
-        function init() { resize(); window.addEventListener('resize', resize); lastTime = performance.now(); animationId = requestAnimationFrame(gameLoop); }
-        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+
+        function showGame(game) {
+            selectionScreen.style.display = 'none';
+            if (game === 'stardust') {
+                stardustScreen.classList.add('active');
+                initStardust();
+            } else if (game === 'catch') {
+                catchScreen.classList.add('active');
+                initCatch();
+            }
+            currentGame = game;
+        }
+
+        gameCards.forEach(card => {
+            card.addEventListener('click', () => showGame(card.dataset.game));
+            card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.click(); } });
+        });
+
+        backBtns.forEach(btn => btn.addEventListener('click', showSelection));
+
+        // ===== STAR DUST GAME =====
+        let sdScore = 0, sdLevel = 1, sdLives = MAX_LIVES;
+        let sdObjects = [], sdAnimId = null, sdPaused = false, sdGameOver = false, sdLastSpawn = 0, sdLastTime = 0;
+
+        class Star {
+            constructor() { this.reset(); this.age = Math.random() * this.life; }
+            reset() {
+                const w = sdCanvas.clientWidth;
+                this.x = Math.random() * (w - 60) + 30;
+                this.y = Math.random() * (w - 60) + 30;
+                this.baseSize = 16 + Math.random() * 10;
+                this.size = this.baseSize;
+                this.vx = (Math.random() - 0.5) * 0.4 * (0.8 + sdLevel * 0.05);
+                this.vy = (Math.random() - 0.5) * 0.4 * (0.8 + sdLevel * 0.05);
+                this.color = STAR_COLORS[Math.floor(Math.random() * STAR_COLORS.length)];
+                this.life = 3500 - Math.min(1500, sdLevel * 150) + Math.random() * 1500;
+                this.age = 0; this.opacity = 1; this.pulsePhase = Math.random() * Math.PI * 2;
+                this.rotation = 0; this.rotationSpeed = (Math.random() - 0.5) * 0.002;
+                this.glowSize = this.baseSize * 2.2; this.type = 'star';
+            }
+            update(dt) {
+                this.age += dt; this.pulsePhase += dt * 0.004; this.rotation += this.rotationSpeed * dt;
+                this.size = this.baseSize + Math.sin(this.pulsePhase) * 2.5;
+                this.x += this.vx; this.y += this.vy;
+                const p = 30, max = sdCanvas.clientWidth - p;
+                if (this.x < p || this.x > max) this.vx *= -1;
+                if (this.y < p || this.y > max) this.vy *= -1;
+                this.x = Math.max(p, Math.min(max, this.x)); this.y = Math.max(p, Math.min(max, this.y));
+                const ratio = this.age / this.life;
+                if (ratio > 0.7) this.opacity = 1 - (ratio - 0.7) / 0.3;
+                return this.age < this.life;
+            }
+            draw() {
+                if (this.opacity <= 0) return;
+                sdCtx.save(); sdCtx.translate(this.x, this.y); sdCtx.rotate(this.rotation);
+                const g = sdCtx.createRadialGradient(0, 0, 0, 0, 0, this.glowSize);
+                g.addColorStop(0, this.color + '40'); g.addColorStop(1, this.color + '00');
+                sdCtx.fillStyle = g; sdCtx.beginPath(); sdCtx.arc(0, 0, this.glowSize, 0, Math.PI * 2); sdCtx.fill();
+                sdCtx.fillStyle = this.color; sdCtx.globalAlpha = this.opacity;
+                sdCtx.beginPath();
+                for (let i = 0; i < 5; i++) {
+                    const angle = (i * 2 * Math.PI / 5) - Math.PI / 2;
+                    const r = i % 2 === 0 ? this.size : this.size * 0.45;
+                    const x = Math.cos(angle) * r; const y = Math.sin(angle) * r;
+                    i === 0 ? sdCtx.moveTo(x, y) : sdCtx.lineTo(x, y);
+                }
+                sdCtx.closePath(); sdCtx.fill();
+                sdCtx.globalAlpha = this.opacity * 0.5; sdCtx.fillStyle = '#fff';
+                sdCtx.beginPath(); sdCtx.arc(0, 0, this.size * 0.25, 0, Math.PI * 2); sdCtx.fill();
+                sdCtx.restore();
+            }
+            contains(px, py) { const dx = px - this.x, dy = py - this.y; return dx * dx + dy * dy <= this.size * this.size; }
+        }
+
+        class Bomb {
+            constructor() { this.reset(); }
+            reset() {
+                const w = sdCanvas.clientWidth;
+                this.x = Math.random() * (w - 80) + 40;
+                this.y = Math.random() * (w - 80) + 40;
+                this.baseSize = 22 + Math.random() * 8; this.size = this.baseSize;
+                this.vx = (Math.random() - 0.5) * 0.6 * (0.7 + sdLevel * 0.06);
+                this.vy = (Math.random() - 0.5) * 0.6 * (0.7 + sdLevel * 0.06);
+                this.life = 4000 - Math.min(2000, sdLevel * 200) + Math.random() * 2000;
+                this.age = 0; this.opacity = 1; this.pulsePhase = 0; this.rotation = 0;
+                this.rotationSpeed = (Math.random() - 0.5) * 0.0015;
+                this.fuseLength = 18; this.fuseAngle = -Math.PI / 4; this.fuseBurn = 0; this.warning = false;
+                this.type = 'bomb';
+            }
+            update(dt) {
+                this.age += dt; this.pulsePhase += dt * 0.008; this.rotation += this.rotationSpeed * dt;
+                this.size = this.baseSize + Math.sin(this.pulsePhase) * 3;
+                this.x += this.vx; this.y += this.vy;
+                const p = 40, max = sdCanvas.clientWidth - p;
+                if (this.x < p || this.x > max) this.vx *= -1;
+                if (this.y < p || this.y > max) this.vy *= -1;
+                this.x = Math.max(p, Math.min(max, this.x)); this.y = Math.max(p, Math.min(max, this.y));
+                const ratio = this.age / this.life; this.fuseBurn = ratio; this.warning = ratio > 0.75;
+                if (this.warning) this.opacity = 0.7 + 0.3 * Math.sin(this.age * 0.02);
+                return this.age < this.life;
+            }
+            draw() {
+                if (this.opacity <= 0) return;
+                sdCtx.save(); sdCtx.translate(this.x, this.y); sdCtx.rotate(this.rotation);
+                if (this.warning) {
+                    const g = sdCtx.createRadialGradient(0, 0, 0, 0, 0, this.size * 2.5);
+                    g.addColorStop(0, BOMB_COLOR + '60'); g.addColorStop(1, BOMB_COLOR + '00');
+                    sdCtx.fillStyle = g; sdCtx.beginPath(); sdCtx.arc(0, 0, this.size * 2.5, 0, Math.PI * 2); sdCtx.fill();
+                }
+                sdCtx.fillStyle = '#1a1a2e'; sdCtx.globalAlpha = this.opacity;
+                sdCtx.beginPath(); sdCtx.arc(0, 0, this.size, 0, Math.PI * 2); sdCtx.fill();
+                sdCtx.fillStyle = '#333'; sdCtx.beginPath(); sdCtx.arc(-this.size * 0.25, -this.size * 0.25, this.size * 0.35, 0, Math.PI * 2); sdCtx.fill();
+                const fuseX = this.size * 0.6, fuseY = -this.size * 0.7;
+                sdCtx.strokeStyle = BOMB_FUSE_COLOR; sdCtx.lineWidth = 3; sdCtx.lineCap = 'round';
+                sdCtx.beginPath(); sdCtx.moveTo(fuseX, fuseY);
+                const fuseEndX = fuseX + Math.cos(this.fuseAngle) * this.fuseLength * (1 - this.fuseBurn);
+                const fuseEndY = fuseY + Math.sin(this.fuseAngle) * this.fuseLength * (1 - this.fuseBurn);
+                sdCtx.quadraticCurveTo(fuseX + 5, fuseY - 8, fuseEndX, fuseEndY); sdCtx.stroke();
+                if (this.fuseBurn < 0.95 && Math.random() < 0.3) {
+                    sdCtx.fillStyle = BOMB_FUSE_COLOR; sdCtx.globalAlpha = this.opacity;
+                    sdCtx.beginPath(); sdCtx.arc(fuseEndX, fuseEndY, 2 + Math.random() * 2, 0, Math.PI * 2); sdCtx.fill();
+                }
+                if (this.warning) {
+                    sdCtx.fillStyle = BOMB_COLOR; sdCtx.globalAlpha = 0.5 + 0.5 * Math.sin(this.age * 0.05);
+                    sdCtx.beginPath(); sdCtx.arc(0, 0, this.size * 1.3, 0, Math.PI * 2); sdCtx.fill();
+                }
+                sdCtx.restore();
+            }
+            contains(px, py) { const dx = px - this.x, dy = py - this.y; return dx * dx + dy * dy <= this.size * this.size; }
+        }
+
+        function sdSpawnObject() {
+            if (sdPaused || sdGameOver) return;
+            const bombChance = Math.min(0.25, 0.05 + (sdLevel - 1) * 0.02);
+            if (Math.random() < bombChance) sdObjects.push(new Bomb()); else sdObjects.push(new Star());
+        }
+
+        function sdLoseLife() {
+            if (sdGameOver) return;
+            sdLives--; updateHearts(sdLivesEl, sdLives);
+            if (sdLives <= 0) sdGameOverFn();
+        }
+
+        function sdGameOverFn() {
+            sdGameOver = true;
+            sdFinalScoreEl.textContent = sdScore;
+            sdGameOverOverlay.classList.add('active');
+            sdCanvas.classList.add('game-over');
+        }
+
+        function sdRestart() {
+            sdScore = 0; sdLevel = 1; sdLives = MAX_LIVES; sdGameOver = false;
+            sdObjects = []; sdLastSpawn = 0;
+            sdScoreEl.textContent = '0'; sdLevelEl.textContent = '1';
+            updateHearts(sdLivesEl, sdLives);
+            sdGameOverOverlay.classList.remove('active');
+            sdCanvas.classList.remove('game-over');
+            sdLastTime = performance.now();
+            sdAnimId = requestAnimationFrame(sdGameLoop);
+        }
+
+        let sdLastLevel = 1;
+        function sdCheckLevelUp() {
+            const nextLevelScore = LEVEL_THRESHOLDS[sdLevel] || LEVEL_THRESHOLDS[LEVEL_THRESHOLDS.length - 1] + (sdLevel - 9) * 800;
+            if (sdScore >= nextLevelScore && sdLevel < 20) {
+                sdLevel++; sdLevelEl.textContent = sdLevel;
+                sdLives = MAX_LIVES; updateHearts(sdLivesEl, sdLives);
+                sdLevelEl.parentElement.style.animation = 'heart-beat 0.5s ease-out';
+                setTimeout(() => sdLevelEl.parentElement.style.animation = '', 500);
+                showLevelUpMessage(sdLevel);
+                if (sdLevel === 11) setTimeout(showPhoneNumberPopup, 800);
+                else if (sdLevel === 20) setTimeout(showDedicationPopup, 800);
+                sdLastLevel = sdLevel;
+            }
+        }
+
+        function sdGameLoop(time) {
+            if (sdPaused && !sdGameOver) { sdAnimId = requestAnimationFrame(sdGameLoop); return; }
+            const dt = time - sdLastTime; sdLastTime = time;
+            sdCtx.clearRect(0, 0, sdCanvas.clientWidth, sdCanvas.clientHeight);
+            const spawnRate = Math.max(600, 1400 - sdLevel * 70);
+            if (time - sdLastSpawn > spawnRate) { sdSpawnObject(); sdLastSpawn = time; }
+            sdObjects = sdObjects.filter(obj => {
+                const alive = obj.update(dt); obj.draw();
+                return alive;
+            });
+            sdCheckLevelUp();
+            sdAnimId = requestAnimationFrame(sdGameLoop);
+        }
+
+        function sdHandlePointer(e) {
+            if (sdPaused || sdGameOver) return;
+            const rect = sdCanvas.getBoundingClientRect();
+            const x = (e.clientX || e.touches?.[0]?.clientX) - rect.left;
+            const y = (e.clientY || e.touches?.[0]?.clientY) - rect.top;
+            for (let i = sdObjects.length - 1; i >= 0; i--) {
+                const obj = sdObjects[i];
+                if (obj.type === 'bomb' && obj.contains(x, y)) {
+                    createBombExplosion(rect.left + obj.x, rect.top + obj.y);
+                    sdObjects.splice(i, 1); sdLoseLife(); return;
+                }
+            }
+            for (let i = sdObjects.length - 1; i >= 0; i--) {
+                const obj = sdObjects[i];
+                if (obj.type === 'star' && obj.contains(x, y)) {
+                    sdScore += 10 * sdLevel; sdScoreEl.textContent = sdScore;
+                    createBurst(rect.left + obj.x, rect.top + obj.y, obj.color);
+                    sdObjects.splice(i, 1); break;
+                }
+            }
+        }
+
+        function initStardust() {
+            resizeStardust();
+            if (!sdAnimId) { sdLastTime = performance.now(); sdAnimId = requestAnimationFrame(sdGameLoop); }
+        }
+
+        function resizeStardust() {
+            const r = sdCanvas.getBoundingClientRect();
+            sdCanvas.width = r.width * devicePixelRatio;
+            sdCanvas.height = r.height * devicePixelRatio;
+            sdCtx.scale(devicePixelRatio, devicePixelRatio);
+        }
+
+        sdCanvas.addEventListener('click', sdHandlePointer);
+        sdCanvas.addEventListener('touchstart', e => { e.preventDefault(); sdHandlePointer(e); }, { passive: false });
+        sdRestartBtn.addEventListener('click', sdRestart);
+        document.addEventListener('keydown', e => {
+            if (e.code === 'Space' && currentGame === 'stardust' && !modal.classList.contains('active') && !sdGameOverOverlay.classList.contains('active')) { e.preventDefault(); sdPaused = !sdPaused; }
+            if (e.key === 'Enter' && sdGameOverOverlay.classList.contains('active')) sdRestart();
+        });
+
+        // ===== CATCH GAME =====
+        let chScore = 0, chLevel = 1, chLives = MAX_LIVES, chCombo = 0;
+        let chObjects = [], chAnimId = null, chPaused = false, chGameOver = false;
+        let chLastSpawn = 0, chLastTime = 0, chCatcherX = 0, chCanvasWidth = 0, chCanvasHeight = 0;
+        const CH_CATCHER_WIDTH = 100, CH_CATCHER_HEIGHT = 50;
+
+        class FallingHeart {
+            constructor(isBad = false) {
+                this.isBad = isBad;
+                this.size = 30 + Math.random() * 15;
+                this.x = Math.random() * (chCanvasWidth - this.size * 2) + this.size;
+                this.y = -this.size;
+                this.baseSpeed = 1.5 + Math.random() * 1.5 + chLevel * 0.15;
+                this.speed = this.baseSpeed;
+                this.wobble = Math.random() * Math.PI * 2;
+                this.wobbleSpeed = 0.02 + Math.random() * 0.03;
+                this.wobbleAmp = 15 + Math.random() * 15;
+                this.rotation = Math.random() * Math.PI * 2;
+                this.rotationSpeed = (Math.random() - 0.5) * 0.02;
+                this.color = isBad ? BLACK_HEART_COLOR : HEART_COLORS[Math.floor(Math.random() * HEART_COLORS.length)];
+                this.glow = !isBad;
+            }
+            update(dt) {
+                this.y += this.speed * (dt / 16);
+                this.wobble += this.wobbleSpeed * dt;
+                this.x += Math.sin(this.wobble) * this.wobbleAmp * (dt / 1000);
+                this.rotation += this.rotationSpeed * dt;
+                // Bounce off walls
+                if (this.x < this.size || this.x > chCanvasWidth - this.size) {
+                    this.wobble += Math.PI;
+                }
+                this.x = Math.max(this.size, Math.min(chCanvasWidth - this.size, this.x));
+                return this.y < chCanvasHeight + this.size;
+            }
+            draw() {
+                chCtx.save(); chCtx.translate(this.x, this.y); chCtx.rotate(this.rotation);
+                if (this.glow) {
+                    const g = chCtx.createRadialGradient(0, 0, 0, 0, 0, this.size * 1.5);
+                    g.addColorStop(0, this.color + '40'); g.addColorStop(1, this.color + '00');
+                    chCtx.fillStyle = g; chCtx.beginPath(); chCtx.arc(0, 0, this.size * 1.5, 0, Math.PI * 2); chCtx.fill();
+                }
+                chCtx.fillStyle = this.color; chCtx.globalAlpha = 1;
+                // Heart shape
+                chCtx.beginPath();
+                const s = this.size;
+                chCtx.moveTo(0, s * 0.3);
+                chCtx.bezierCurveTo(-s * 0.8, -s * 0.3, -s * 0.8, -s * 0.8, 0, -s * 0.2);
+                chCtx.bezierCurveTo(s * 0.8, -s * 0.8, s * 0.8, -s * 0.3, 0, s * 0.3);
+                chCtx.fill();
+                // Inner shine
+                if (!this.isBad) {
+                    chCtx.fillStyle = '#fff'; chCtx.globalAlpha = 0.3;
+                    chCtx.beginPath();
+                    chCtx.moveTo(-s * 0.15, -s * 0.05);
+                    chCtx.bezierCurveTo(-s * 0.3, -s * 0.15, -s * 0.3, -s * 0.25, 0, -s * 0.1);
+                    chCtx.bezierCurveTo(s * 0.3, -s * 0.25, s * 0.3, -s * 0.15, 0, -s * 0.05);
+                    chCtx.fill();
+                }
+                chCtx.restore();
+            }
+            getBounds() { return { x: this.x - this.size * 0.6, y: this.y - this.size * 0.6, w: this.size * 1.2, h: this.size * 1.2 }; }
+        }
+
+        function chSpawnObject() {
+            if (chPaused || chGameOver) return;
+            // Bad heart chance increases with level
+            const badChance = Math.min(0.3, 0.1 + (chLevel - 1) * 0.03);
+            chObjects.push(new FallingHeart(Math.random() < badChance));
+        }
+
+        function chLoseLife() {
+            if (chGameOver) return;
+            chLives--; chCombo = 0; updateHearts(chLivesEl, chLives);
+            if (chLives <= 0) chGameOverFn();
+        }
+
+        function chGameOverFn() {
+            chGameOver = true;
+            chFinalScoreEl.textContent = chScore;
+            chGameOverOverlay.classList.add('active');
+            chCanvas.classList.add('game-over');
+        }
+
+        function chRestart() {
+            chScore = 0; chLevel = 1; chLives = MAX_LIVES; chCombo = 0; chGameOver = false;
+            chObjects = []; chLastSpawn = 0; chCatcherX = chCanvasWidth / 2;
+            chScoreEl.textContent = '0'; chLevelEl.textContent = '1';
+            updateHearts(chLivesEl, chLives);
+            chGameOverOverlay.classList.remove('active');
+            chCanvas.classList.remove('game-over');
+            chLastTime = performance.now();
+            chAnimId = requestAnimationFrame(chGameLoop);
+        }
+
+        let chLastLevel = 1;
+        function chCheckLevelUp() {
+            const nextLevelScore = LEVEL_THRESHOLDS[chLevel] || LEVEL_THRESHOLDS[LEVEL_THRESHOLDS.length - 1] + (chLevel - 9) * 800;
+            if (chScore >= nextLevelScore && chLevel < 20) {
+                chLevel++; chLevelEl.textContent = chLevel;
+                chLives = MAX_LIVES; updateHearts(chLivesEl, chLives);
+                chLevelEl.parentElement.style.animation = 'heart-beat 0.5s ease-out';
+                setTimeout(() => chLevelEl.parentElement.style.animation = '', 500);
+                showLevelUpMessage(chLevel);
+                if (chLevel === 11) setTimeout(showPhoneNumberPopup, 800);
+                else if (chLevel === 20) setTimeout(showDedicationPopup, 800);
+                chLastLevel = chLevel;
+            }
+        }
+
+        function chGameLoop(time) {
+            if (chPaused && !chGameOver) { chAnimId = requestAnimationFrame(chGameLoop); return; }
+            const dt = time - chLastTime; chLastTime = time;
+            chCtx.clearRect(0, 0, chCanvasWidth, chCanvasHeight);
+
+            // Draw catcher
+            chCtx.save();
+            chCtx.translate(chCatcherX, chCanvasHeight - 40);
+            chCtx.fillStyle = 'rgba(232, 121, 249, 0.2)'; chCtx.beginPath(); chCtx.ellipse(0, 10, CH_CATCHER_WIDTH * 0.6, 8, 0, 0, Math.PI * 2); chCtx.fill();
+            chCtx.fillStyle = 'linear-gradient(135deg, var(--accent), var(--accent-dim))'; // fallback
+            const grad = chCtx.createLinearGradient(-CH_CATCHER_WIDTH/2, -CH_CATCHER_HEIGHT, CH_CATCHER_WIDTH/2, 0);
+            grad.addColorStop(0, '#e879f9'); grad.addColorStop(1, '#d946ef');
+            chCtx.fillStyle = grad;
+            chCtx.beginPath();
+            chCtx.moveTo(-CH_CATCHER_WIDTH/2, 0);
+            chCtx.quadraticCurveTo(-CH_CATCHER_WIDTH/2, -CH_CATCHER_HEIGHT, 0, -CH_CATCHER_HEIGHT);
+            chCtx.quadraticCurveTo(CH_CATCHER_WIDTH/2, -CH_CATCHER_HEIGHT, CH_CATCHER_WIDTH/2, 0);
+            chCtx.quadraticCurveTo(CH_CATCHER_WIDTH/2, CH_CATCHER_HEIGHT/2, 0, CH_CATCHER_HEIGHT/2);
+            chCtx.quadraticCurveTo(-CH_CATCHER_WIDTH/2, CH_CATCHER_HEIGHT/2, -CH_CATCHER_WIDTH/2, 0);
+            chCtx.fill();
+            // Rim
+            chCtx.strokeStyle = '#fff'; chCtx.lineWidth = 2; chCtx.globalAlpha = 0.3;
+            chCtx.beginPath(); chCtx.moveTo(-CH_CATCHER_WIDTH/2, 0); chCtx.quadraticCurveTo(-CH_CATCHER_WIDTH/2, -CH_CATCHER_HEIGHT, 0, -CH_CATCHER_HEIGHT); chCtx.quadraticCurveTo(CH_CATCHER_WIDTH/2, -CH_CATCHER_HEIGHT, CH_CATCHER_WIDTH/2, 0); chCtx.stroke();
+            chCtx.restore();
+
+            // Spawn
+            const spawnRate = Math.max(500, 1200 - chLevel * 50);
+            if (time - chLastSpawn > spawnRate) { chSpawnObject(); chLastSpawn = time; }
+
+            // Update & draw objects
+            chObjects = chObjects.filter(obj => {
+                const alive = obj.update(dt);
+                obj.draw();
+                if (!alive) {
+                    if (!obj.isBad) { // Missed good heart
+                        chLoseLife();
+                    }
+                    // Bad hearts falling off screen = no penalty
+                }
+                return alive;
+            });
+
+            // Collision with catcher
+            const catcherLeft = chCatcherX - CH_CATCHER_WIDTH * 0.5;
+            const catcherRight = chCatcherX + CH_CATCHER_WIDTH * 0.5;
+            const catcherTop = chCanvasHeight - 40 - CH_CATCHER_HEIGHT;
+            const catcherBottom = chCanvasHeight - 40;
+
+            chObjects = chObjects.filter(obj => {
+                const b = obj.getBounds();
+                if (b.x < catcherRight && b.x + b.w > catcherLeft &&
+                    b.y < catcherBottom && b.y + b.h > catcherTop) {
+                    if (obj.isBad) {
+                        createBombExplosion(obj.x, obj.y);
+                        chLoseLife();
+                    } else {
+                        chCombo++;
+                        const comboBonus = Math.min(chCombo * 5, 100);
+                        chScore += 10 * chLevel + comboBonus;
+                        chScoreEl.textContent = chScore;
+                        createBurst(obj.x, obj.y, obj.color, 10);
+                        // Combo visual
+                        if (chCombo > 1) {
+                            const comboEl = document.createElement('div');
+                            comboEl.style.cssText = `position:fixed;left:${obj.x}px;top:${obj.y}px;color:${obj.color};font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.2rem;pointer-events:none;z-index:100;animation:slide-up 0.5s ease-out forwards;`;
+                            comboEl.textContent = `+${10 * chLevel + comboBonus} (x${chCombo})`;
+                            document.body.appendChild(comboEl);
+                            setTimeout(() => comboEl.remove(), 500);
+                        }
+                    }
+                    return false;
+                }
+                return true;
+            });
+
+            chCheckLevelUp();
+            chAnimId = requestAnimationFrame(chGameLoop);
+        }
+
+        function initCatch() {
+            resizeCatch();
+            if (!chAnimId) { chLastTime = performance.now(); chAnimId = requestAnimationFrame(chGameLoop); }
+        }
+
+        function resizeCatch() {
+            const r = chCanvas.getBoundingClientRect();
+            chCanvasWidth = r.width; chCanvasHeight = r.height;
+            chCanvas.width = r.width * devicePixelRatio;
+            chCanvas.height = r.height * devicePixelRatio;
+            chCtx.scale(devicePixelRatio, devicePixelRatio);
+            if (chCatcherX === 0) chCatcherX = chCanvasWidth / 2;
+        }
+
+        function chHandleMove(e) {
+            if (chPaused || chGameOver) return;
+            const rect = chCanvas.getBoundingClientRect();
+            const x = (e.clientX || e.touches?.[0]?.clientX) - rect.left;
+            chCatcherX = Math.max(CH_CATCHER_WIDTH * 0.5, Math.min(chCanvasWidth - CH_CATCHER_WIDTH * 0.5, x));
+        }
+
+        chCanvas.addEventListener('mousemove', chHandleMove);
+        chCanvas.addEventListener('touchmove', e => { e.preventDefault(); chHandleMove(e); }, { passive: false });
+        chCanvas.addEventListener('touchstart', e => { e.preventDefault(); chHandleMove(e); }, { passive: false });
+        chRestartBtn.addEventListener('click', chRestart);
+        document.addEventListener('keydown', e => {
+            if (e.code === 'Space' && currentGame === 'catch' && !modal.classList.contains('active') && !chGameOverOverlay.classList.contains('active')) { e.preventDefault(); chPaused = !chPaused; }
+            if (e.key === 'Enter' && chGameOverOverlay.classList.contains('active')) chRestart();
+        });
+
+        // ===== STOP ALL GAMES =====
+        function stopAllGames() {
+            if (sdAnimId) { cancelAnimationFrame(sdAnimId); sdAnimId = null; }
+            if (chAnimId) { cancelAnimationFrame(chAnimId); chAnimId = null; }
+        }
+
+        // ===== RESIZE HANDLER =====
+        function resize() {
+            if (currentGame === 'stardust') resizeStardust();
+            else if (currentGame === 'catch') resizeCatch();
+        }
+        window.addEventListener('resize', resize);
+
+        // ===== INIT =====
+        function init() {
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => {});
+        }
+        init();
     </script>
 </body>
 </html>
