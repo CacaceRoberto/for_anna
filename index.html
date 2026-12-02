@@ -532,45 +532,56 @@ non che io lo stia prendendo in giro ma è molto bello, tu e tutte le tue smorfi
 
         function showLevelUpMessage(lvl, isCatchGame = false) {
             const msg = isCatchGame ? (CATCH_LEVEL_MESSAGES[lvl - 1] || `Livello ${lvl}! 🌟`) : (LEVEL_MESSAGES[lvl - 1] || `Livello ${lvl}! 🌟`);
-            const toast = document.createElement('div');
-            toast.className = 'level-toast';
-            if (isCatchGame) {
-                // Toast just below the game area, centered, non-blocking
-                toast.style.top = 'auto';
-                toast.style.bottom = 'auto';
-                toast.style.left = '50%';
-                toast.style.transform = 'translateX(-50%) translateY(20px)';
-                toast.style.padding = '0.85rem 1.5rem';
-                toast.style.borderRadius = '12px';
-                toast.style.maxWidth = '90vw';
-                toast.style.maxWidth = '400px';
-                toast.style.textAlign = 'center';
-                toast.style.boxShadow = '0 8px 30px -8px var(--accent-glow)';
-                toast.style.fontSize = '1rem';
-                toast.style.zIndex = '150';
-                toast.style.opacity = '0';
-                toast.innerHTML = `<span class="toast-level" style="display:block;font-size:0.8rem;font-weight:700;letter-spacing:0.08em;margin-bottom:0.35rem;color:#fff;opacity:0.9;">LIVELLO ${lvl}</span><span class="toast-msg" style="font-size:1.05rem;line-height:1.4;font-weight:400;">${msg}</span>`;
-            } else {
-                toast.innerHTML = `<span class="toast-level">LIVELLO ${lvl}</span><span class="toast-msg">${msg}</span>`;
+
+            // Pause the game
+            if (currentGame === 'stardust') sdPaused = true;
+            else if (currentGame === 'catch') chPaused = true;
+
+            const overlay = document.createElement('div');
+            overlay.className = 'special-overlay';
+            overlay.innerHTML = `
+                <div class="special-modal" style="max-width: 420px;">
+                    <div class="special-icon" style="font-size: 4rem;">${isCatchGame ? '💖' : '✨'}</div>
+                    <h3 style="font-family: 'Space Grotesk', sans-serif; font-size: 2rem; font-weight: 700; color: var(--fg); margin-bottom: 1rem;">LIVELLO ${lvl}! 🎉</h3>
+                    <p style="font-size: 1.3rem; line-height: 1.7; color: var(--fg); margin-bottom: 1.5rem; font-style: italic;">${msg}</p>
+                    <p style="font-size: 0.9rem; color: var(--fg-muted); margin-bottom: 1.5rem;">Tocca o premi un tasto per continuare...</p>
+                    <button class="special-btn yes" id="continueLevelUp" style="padding: 14px 32px; font-size: 1.1rem;">Continua 💖</button>
+                </div>
+            `;
+            document.body.appendChild(overlay);
+            requestAnimationFrame(() => overlay.classList.add('show'));
+
+            function resumeGame() {
+                overlay.classList.remove('show');
+                setTimeout(() => overlay.remove(), 400);
+                // Resume the game
+                if (currentGame === 'stardust') sdPaused = false;
+                else if (currentGame === 'catch') chPaused = false;
+                // Remove event listeners
+                document.removeEventListener('keydown', onKeyDown);
+                overlay.removeEventListener('click', onOverlayClick);
             }
-            document.body.appendChild(toast);
-            requestAnimationFrame(() => {
-                toast.classList.add('show');
-                if (isCatchGame) {
-                    toast.style.transform = 'translateX(-50%) translateY(0)';
-                    toast.style.opacity = '1';
-                    toast.style.transition = 'transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease';
+
+            const continueBtn = document.getElementById('continueLevelUp');
+            continueBtn.onclick = resumeGame;
+
+            // Also allow any key press or tap on overlay to continue
+            function onKeyDown(e) {
+                if (e.key !== 'Shift' && e.key !== 'Control' && e.key !== 'Alt' && e.key !== 'Meta') {
+                    e.preventDefault();
+                    resumeGame();
                 }
-            });
-            const duration = isCatchGame ? 3500 : 3500;
-            setTimeout(() => {
-                if (isCatchGame) {
-                    toast.style.transform = 'translateX(-50%) translateY(-20px)';
-                    toast.style.opacity = '0';
+            }
+            function onOverlayClick(e) {
+                if (e.target === overlay || e.target === continueBtn) {
+                    resumeGame();
                 }
-                toast.classList.remove('show');
-                setTimeout(() => toast.remove(), 500);
-            }, duration);
+            }
+            document.addEventListener('keydown', onKeyDown);
+            overlay.addEventListener('click', onOverlayClick);
+
+            // Focus the button for accessibility
+            continueBtn.focus();
         }
 
         function showPhoneNumberPopup() {
