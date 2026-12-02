@@ -492,19 +492,21 @@
             const toast = document.createElement('div');
             toast.className = 'level-toast';
             if (isCatchGame) {
-                // Side toast - top right, non-blocking
+                // Toast just below the game area, centered, non-blocking
                 toast.style.top = 'auto';
                 toast.style.bottom = 'auto';
-                toast.style.left = 'auto';
-                toast.style.right = '20px';
-                toast.style.top = '100px';
-                toast.style.transform = 'translateX(120%)';
-                toast.style.padding = '1rem 1.25rem';
-                toast.style.borderRadius = '14px';
-                toast.style.maxWidth = '280px';
-                toast.style.textAlign = 'left';
-                toast.style.boxShadow = '0 10px 40px -10px var(--accent-glow)';
-                toast.innerHTML = `<span class="toast-level" style="font-size:0.85rem;margin-bottom:0.25rem;letter-spacing:0.08em;">Livello ${lvl}</span><span class="toast-msg" style="font-size:0.95rem;line-height:1.4;">${msg}</span>`;
+                toast.style.left = '50%';
+                toast.style.transform = 'translateX(-50%) translateY(20px)';
+                toast.style.padding = '0.85rem 1.5rem';
+                toast.style.borderRadius = '12px';
+                toast.style.maxWidth = '90vw';
+                toast.style.maxWidth = '400px';
+                toast.style.textAlign = 'center';
+                toast.style.boxShadow = '0 8px 30px -8px var(--accent-glow)';
+                toast.style.fontSize = '1rem';
+                toast.style.zIndex = '150';
+                toast.style.opacity = '0';
+                toast.innerHTML = `<span class="toast-level" style="display:block;font-size:0.8rem;font-weight:700;letter-spacing:0.08em;margin-bottom:0.35rem;color:#fff;opacity:0.9;">LIVELLO ${lvl}</span><span class="toast-msg" style="font-size:1.05rem;line-height:1.4;font-weight:400;">${msg}</span>`;
             } else {
                 toast.innerHTML = `<span class="toast-level">LIVELLO ${lvl}</span><span class="toast-msg">${msg}</span>`;
             }
@@ -512,14 +514,16 @@
             requestAnimationFrame(() => {
                 toast.classList.add('show');
                 if (isCatchGame) {
-                    toast.style.transform = 'translateX(0)';
-                    toast.style.transition = 'transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease';
+                    toast.style.transform = 'translateX(-50%) translateY(0)';
+                    toast.style.opacity = '1';
+                    toast.style.transition = 'transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease';
                 }
             });
-            const duration = isCatchGame ? 3000 : 3500;
+            const duration = isCatchGame ? 3500 : 3500;
             setTimeout(() => {
                 if (isCatchGame) {
-                    toast.style.transform = 'translateX(120%)';
+                    toast.style.transform = 'translateX(-50%) translateY(-20px)';
+                    toast.style.opacity = '0';
                 }
                 toast.classList.remove('show');
                 setTimeout(() => toast.remove(), 500);
