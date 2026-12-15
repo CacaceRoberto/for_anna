@@ -530,12 +530,17 @@ non che io lo stia prendendo in giro ma è molto bello, tu e tutte le tue smorfi
             return getUnlockedDedications().length > 0;
         }
 
-        function showLevelUpMessage(lvl, isCatchGame = false) {
+        function showLevelUpMessage(lvl, isCatchGame = false, onContinue = null) {
             const msg = isCatchGame ? (CATCH_LEVEL_MESSAGES[lvl - 1] || `Livello ${lvl}! 🌟`) : (LEVEL_MESSAGES[lvl - 1] || `Livello ${lvl}! 🌟`);
 
             // Pause the game
             if (currentGame === 'stardust') sdPaused = true;
-            else if (currentGame === 'catch') chPaused = true;
+            else if (currentGame === 'catch') {
+                chPaused = true;
+                chObjects = [];
+                chSpawnElapsed = 0;
+                chCtx.clearRect(0, 0, chCanvasWidth, chCanvasHeight);
+            }
 
             const overlay = document.createElement('div');
             overlay.className = 'special-overlay';
@@ -554,8 +559,8 @@ non che io lo stia prendendo in giro ma è molto bello, tu e tutte le tue smorfi
             function resumeGame() {
                 overlay.classList.remove('show');
                 setTimeout(() => overlay.remove(), 400);
-                // Resume the game
-                if (currentGame === 'stardust') sdPaused = false;
+                if (onContinue) onContinue();
+                else if (currentGame === 'stardust') sdPaused = false;
                 else if (currentGame === 'catch') chPaused = false;
                 // Remove event listeners
                 document.removeEventListener('keydown', onKeyDown);
@@ -567,7 +572,7 @@ non che io lo stia prendendo in giro ma è molto bello, tu e tutte le tue smorfi
 
             // Also allow any key press or tap on overlay to continue
             function onKeyDown(e) {
-                if (e.key !== 'Shift' && e.key !== 'Control' && e.key !== 'Alt' && e.key !== 'Meta') {
+                if (!e.repeat && e.key !== 'Shift' && e.key !== 'Control' && e.key !== 'Alt' && e.key !== 'Meta') {
                     e.preventDefault();
                     resumeGame();
                 }
@@ -608,6 +613,7 @@ non che io lo stia prendendo in giro ma è molto bello, tu e tutte le tue smorfi
                 showNumberReveal();
             };
             document.getElementById('phoneNo').onclick = () => {
+                sdPaused = false;
                 overlay.classList.remove('show');
                 setTimeout(() => overlay.remove(), 400);
             };
@@ -628,6 +634,7 @@ non che io lo stia prendendo in giro ma è molto bello, tu e tutte le tue smorfi
             document.body.appendChild(overlay);
             requestAnimationFrame(() => overlay.classList.add('show'));
             document.getElementById('closeNumber').onclick = () => {
+                sdPaused = false;
                 overlay.classList.remove('show');
                 setTimeout(() => overlay.remove(), 400);
             };
@@ -827,7 +834,7 @@ non che io lo stia prendendo in giro ma è molto bello, tu e tutte le tue smorfi
 
         // ===== STAR DUST GAME =====
         let sdScore = 0, sdLevel = 1, sdLives = MAX_LIVES;
-        let sdObjects = [], sdAnimId = null, sdPaused = false, sdGameOver = false, sdLastSpawn = 0, sdLastTime = 0;
+        let sdObjects = [], sdAnimId = null, sdPaused = false, sdGameOver = false, sdSpawnElapsed = 0, sdLastTime = 0;
 
         class Star {
             constructor() { this.reset(); this.age = Math.random() * this.life; }
@@ -956,8 +963,10 @@ non che io lo stia prendendo in giro ma è molto bello, tu e tutte le tue smorfi
         }
 
         function sdRestart() {
+            cancelAnimationFrame(sdAnimId);
+            sdPaused = false;
             sdScore = 0; sdLevel = 1; sdLives = MAX_LIVES; sdGameOver = false;
-            sdObjects = []; sdLastSpawn = 0;
+            sdObjects = []; sdSpawnElapsed = 0;
             sdScoreEl.textContent = '0'; sdLevelEl.textContent = '1';
             updateHearts(sdLivesEl, sdLives);
             sdGameOverOverlay.classList.remove('active');
@@ -977,8 +986,7 @@ non che io lo stia prendendo in giro ma è molto bello, tu e tutte le tue smorfi
             updateHearts(sdLivesEl, sdLives);
             sdLevelEl.parentElement.style.animation = 'heart-beat 0.5s ease-out';
             setTimeout(() => sdLevelEl.parentElement.style.animation = '', 500);
-            showLevelUpMessage(20);
-            setTimeout(showDedicationPopup, 800);
+            showLevelUpMessage(20, false, showDedicationPopup);
         }
         // Expose for console debugging
         window.sdJumpToLevel20 = sdJumpToLevel20;
@@ -991,30 +999,36 @@ non che io lo stia prendendo in giro ma è molto bello, tu e tutte le tue smorfi
                 sdLives = MAX_LIVES; updateHearts(sdLivesEl, sdLives);
                 sdLevelEl.parentElement.style.animation = 'heart-beat 0.5s ease-out';
                 setTimeout(() => sdLevelEl.parentElement.style.animation = '', 500);
-                showLevelUpMessage(sdLevel);
-                if (sdLevel === 11) setTimeout(showPhoneNumberPopup, 800);
+                showLevelUpMessage(sdLevel, false, sdLevel === 11 ? showPhoneNumberPopup : null);
                 sdLastLevel = sdLevel;
             }
         }
 
         function sdGameLoop(time) {
-            if (sdPaused && !sdGameOver) { sdAnimId = requestAnimationFrame(sdGameLoop); return; }
-            const dt = time - sdLastTime; sdLastTime = time;
+            if (sdGameOver) { sdAnimId = null; return; }
+            // Advance physics and spawn timers only for active frames.
+            const dt = Math.max(0, Math.min(33, time - sdLastTime));
+            sdLastTime = time;
+            if (sdPaused || document.hidden || modal.classList.contains('active')) {
+                sdAnimId = requestAnimationFrame(sdGameLoop);
+                return;
+            }
             sdCtx.clearRect(0, 0, sdCanvas.clientWidth, sdCanvas.clientHeight);
             const spawnRate = Math.max(600, 1400 - sdLevel * 70);
-            if (time - sdLastSpawn > spawnRate) { sdSpawnObject(); sdLastSpawn = time; }
+            sdSpawnElapsed += dt;
+            if (sdSpawnElapsed >= spawnRate) { sdSpawnObject(); sdSpawnElapsed = 0; }
             sdObjects = sdObjects.filter(obj => {
                 const alive = obj.update(dt); obj.draw();
                 return alive;
             });
-            sdCheckLevelUp();
+            if (!sdGameOver) sdCheckLevelUp();
             sdAnimId = requestAnimationFrame(sdGameLoop);
         }
 
         function sdHandlePointer(e) {
             if (sdPaused || sdGameOver) return;
             const rect = sdCanvas.getBoundingClientRect();
-            const x = (e.clientX || e.touches?.[0]?.clientX) - rect.left;
+            const x = (e.clientX ?? e.touches?.[0]?.clientX) - rect.left;
             const y = (e.clientY || e.touches?.[0]?.clientY) - rect.top;
             for (let i = sdObjects.length - 1; i >= 0; i--) {
                 const obj = sdObjects[i];
@@ -1049,8 +1063,9 @@ non che io lo stia prendendo in giro ma è molto bello, tu e tutte le tue smorfi
         sdCanvas.addEventListener('touchstart', e => { e.preventDefault(); sdHandlePointer(e); }, { passive: false });
         sdRestartBtn.addEventListener('click', sdRestart);
         document.addEventListener('keydown', e => {
-            if (e.code === 'Space' && currentGame === 'stardust' && !modal.classList.contains('active') && !sdGameOverOverlay.classList.contains('active')) { e.preventDefault(); sdPaused = !sdPaused; }
-            if (e.key === 'Enter' && sdGameOverOverlay.classList.contains('active')) sdRestart();
+            if (currentGame !== 'stardust' || e.repeat || document.querySelector('.special-overlay')) return;
+            if (e.code === 'Space' && !modal.classList.contains('active') && !sdGameOverOverlay.classList.contains('active')) { e.preventDefault(); sdPaused = !sdPaused; }
+            if (e.key === 'Enter' && sdGameOver) { e.preventDefault(); sdRestart(); }
             // DEBUG: Shift+L to jump to level 20
             if (e.shiftKey && e.key === 'L' && currentGame === 'stardust' && !sdGameOver && !modal.classList.contains('active') && !sdGameOverOverlay.classList.contains('active')) {
                 e.preventDefault();
@@ -1061,8 +1076,8 @@ non che io lo stia prendendo in giro ma è molto bello, tu e tutte le tue smorfi
         // ===== CATCH GAME =====
         let chScore = 0, chLevel = 1, chLives = MAX_LIVES, chCombo = 0;
         let chObjects = [], chAnimId = null, chPaused = false, chGameOver = false;
-        let chLastSpawn = 0, chLastTime = 0, chCatcherX = 0, chCanvasWidth = 0, chCanvasHeight = 0;
-        const CH_CATCHER_WIDTH = 70, CH_CATCHER_HEIGHT = 35; // Smaller catcher - more challenging
+        let chSpawnElapsed = 0, chLastTime = 0, chCatcherX = 0, chCanvasWidth = 0, chCanvasHeight = 0;
+        const CH_CATCHER_WIDTH = 70, CH_CATCHER_HEIGHT = 35, CH_CATCHER_OFFSET = 28; // Smaller catcher - more challenging
 
         class FallingHeart {
             constructor(isBad = false) {
@@ -1074,8 +1089,8 @@ non che io lo stia prendendo in giro ma è molto bello, tu e tutte le tue smorfi
                 this.baseSpeed = 3.5 + Math.random() * 2.5 + chLevel * 0.35;
                 this.speed = this.baseSpeed;
                 this.wobble = Math.random() * Math.PI * 2;
-                this.wobbleSpeed = 0.04 + Math.random() * 0.05; // Faster wobble
-                this.wobbleAmp = 30 + Math.random() * 30; // Much wider horizontal movement
+                this.wobbleSpeed = 0.04 + Math.random() * 0.05;
+                this.wobbleAmp = 30 + Math.random() * 30;
                 this.rotation = Math.random() * Math.PI * 2;
                 this.rotationSpeed = (Math.random() - 0.5) * 0.04;
                 this.color = isBad ? BLACK_HEART_COLOR : HEART_COLORS[Math.floor(Math.random() * HEART_COLORS.length)];
@@ -1083,9 +1098,9 @@ non che io lo stia prendendo in giro ma è molto bello, tu e tutte le tue smorfi
             }
             update(dt) {
                 this.y += this.speed * (dt / 16);
-                this.wobble += this.wobbleSpeed * dt;
+                this.wobble += this.wobbleSpeed * dt / 16;
                 this.x += Math.sin(this.wobble) * this.wobbleAmp * (dt / 1000);
-                this.rotation += this.rotationSpeed * dt;
+                this.rotation += this.rotationSpeed * dt / 16;
                 // Bounce off walls
                 if (this.x < this.size || this.x > chCanvasWidth - this.size) {
                     this.wobble += Math.PI;
@@ -1143,8 +1158,10 @@ non che io lo stia prendendo in giro ma è molto bello, tu e tutte le tue smorfi
         }
 
         function chRestart() {
+            cancelAnimationFrame(chAnimId);
+            chPaused = false;
             chScore = 0; chLevel = 1; chLives = MAX_LIVES; chCombo = 0; chGameOver = false;
-            chObjects = []; chLastSpawn = 0; chCatcherX = chCanvasWidth / 2;
+            chObjects = []; chSpawnElapsed = 0; chCatcherX = chCanvasWidth / 2;
             chScoreEl.textContent = '0'; chLevelEl.textContent = '1';
             updateHearts(chLivesEl, chLives);
             chGameOverOverlay.classList.remove('active');
@@ -1163,8 +1180,7 @@ non che io lo stia prendendo in giro ma è molto bello, tu e tutte le tue smorfi
                 updateHearts(chLivesEl, chLives);
                 chLevelEl.parentElement.style.animation = 'heart-beat 0.5s ease-out';
                 setTimeout(() => chLevelEl.parentElement.style.animation = '', 500);
-                showLevelUpMessage(chLevel, true); // Side toast, non-blocking
-                if (chLevel === 20) setTimeout(showDedicationPopup, 800);
+                showLevelUpMessage(chLevel, true, chLevel === 20 ? showDedicationPopup : null);
                 chLastLevel = chLevel;
             }
         }
@@ -1180,19 +1196,24 @@ non che io lo stia prendendo in giro ma è molto bello, tu e tutte le tue smorfi
             updateHearts(chLivesEl, chLives);
             chLevelEl.parentElement.style.animation = 'heart-beat 0.5s ease-out';
             setTimeout(() => chLevelEl.parentElement.style.animation = '', 500);
-            showLevelUpMessage(20, true);
-            setTimeout(showDedicationPopup, 800);
+            showLevelUpMessage(20, true, showDedicationPopup);
         }
         window.chJumpToLevel20 = chJumpToLevel20;
 
         function chGameLoop(time) {
-            if (chPaused && !chGameOver) { chAnimId = requestAnimationFrame(chGameLoop); return; }
-            const dt = time - chLastTime; chLastTime = time;
+            if (chGameOver) { chAnimId = null; return; }
+            // Advance physics and spawn timers only for active frames.
+            const dt = Math.max(0, Math.min(33, time - chLastTime));
+            chLastTime = time;
+            if (chPaused || document.hidden || modal.classList.contains('active')) {
+                chAnimId = requestAnimationFrame(chGameLoop);
+                return;
+            }
             chCtx.clearRect(0, 0, chCanvasWidth, chCanvasHeight);
 
             // Draw catcher - KAWAII PINK SQUISHY 💗
             chCtx.save();
-            chCtx.translate(chCatcherX, chCanvasHeight - 28);
+            chCtx.translate(chCatcherX, chCanvasHeight - CH_CATCHER_OFFSET);
 
             const w = CH_CATCHER_WIDTH;
             const h = CH_CATCHER_HEIGHT;
@@ -1330,7 +1351,8 @@ non che io lo stia prendendo in giro ma è molto bello, tu e tutte le tue smorfi
 
             // Spawn - slower spawn but faster falling = more challenging
             const spawnRate = Math.max(700, 1500 - chLevel * 40);
-            if (time - chLastSpawn > spawnRate) { chSpawnObject(); chLastSpawn = time; }
+            chSpawnElapsed += dt;
+            if (chSpawnElapsed >= spawnRate) { chSpawnObject(); chSpawnElapsed = 0; }
 
             // Update & draw objects
             chObjects = chObjects.filter(obj => {
@@ -1348,26 +1370,29 @@ non che io lo stia prendendo in giro ma è molto bello, tu e tutte le tue smorfi
             // Collision with catcher
             const catcherLeft = chCatcherX - CH_CATCHER_WIDTH * 0.5;
             const catcherRight = chCatcherX + CH_CATCHER_WIDTH * 0.5;
-            const catcherTop = chCanvasHeight - 40 - CH_CATCHER_HEIGHT;
-            const catcherBottom = chCanvasHeight - 40;
+            const catcherTop = chCanvasHeight - CH_CATCHER_OFFSET - CH_CATCHER_HEIGHT * 0.6;
+            const catcherBottom = chCanvasHeight - CH_CATCHER_OFFSET + CH_CATCHER_HEIGHT * 0.2;
 
             chObjects = chObjects.filter(obj => {
+                if (chGameOver) return true;
                 const b = obj.getBounds();
                 if (b.x < catcherRight && b.x + b.w > catcherLeft &&
                     b.y < catcherBottom && b.y + b.h > catcherTop) {
+                    const rect = chCanvas.getBoundingClientRect();
+                    const x = rect.left + obj.x, y = rect.top + obj.y;
                     if (obj.isBad) {
-                        createBombExplosion(obj.x, obj.y);
+                        createBombExplosion(x, y);
                         chLoseLife();
                     } else {
                         chCombo++;
                         const comboBonus = Math.min(chCombo, 15);
                         chScore += 10 * chLevel + comboBonus; // Increased base points (was 3)
                         chScoreEl.textContent = chScore;
-                        createBurst(obj.x, obj.y, obj.color, 6);
+                        createBurst(x, y, obj.color, 6);
                         // Combo visual
                         if (chCombo > 1) {
                             const comboEl = document.createElement('div');
-                            comboEl.style.cssText = `position:fixed;left:${obj.x}px;top:${obj.y}px;color:${obj.color};font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:0.85rem;pointer-events:none;z-index:100;animation:slide-up 0.3s ease-out forwards;`;
+                            comboEl.style.cssText = `position:fixed;left:${x}px;top:${y}px;color:${obj.color};font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:0.85rem;pointer-events:none;z-index:100;animation:slide-up 0.3s ease-out forwards;`;
                             comboEl.textContent = `+${10 * chLevel + comboBonus} (x${chCombo})`;
                             document.body.appendChild(comboEl);
                             setTimeout(() => comboEl.remove(), 300);
@@ -1378,7 +1403,7 @@ non che io lo stia prendendo in giro ma è molto bello, tu e tutte le tue smorfi
                 return true;
             });
 
-            chCheckLevelUp();
+            if (!chGameOver) chCheckLevelUp();
             chAnimId = requestAnimationFrame(chGameLoop);
         }
 
@@ -1399,7 +1424,7 @@ non che io lo stia prendendo in giro ma è molto bello, tu e tutte le tue smorfi
         function chHandleMove(e) {
             if (chPaused || chGameOver) return;
             const rect = chCanvas.getBoundingClientRect();
-            const x = (e.clientX || e.touches?.[0]?.clientX) - rect.left;
+            const x = (e.clientX ?? e.touches?.[0]?.clientX) - rect.left;
             chCatcherX = Math.max(CH_CATCHER_WIDTH * 0.5, Math.min(chCanvasWidth - CH_CATCHER_WIDTH * 0.5, x));
         }
 
@@ -1408,8 +1433,9 @@ non che io lo stia prendendo in giro ma è molto bello, tu e tutte le tue smorfi
         chCanvas.addEventListener('touchstart', e => { e.preventDefault(); chHandleMove(e); }, { passive: false });
         chRestartBtn.addEventListener('click', chRestart);
         document.addEventListener('keydown', e => {
-            if (e.code === 'Space' && currentGame === 'catch' && !modal.classList.contains('active') && !chGameOverOverlay.classList.contains('active')) { e.preventDefault(); chPaused = !chPaused; }
-            if (e.key === 'Enter' && chGameOverOverlay.classList.contains('active')) chRestart();
+            if (currentGame !== 'catch' || e.repeat || document.querySelector('.special-overlay')) return;
+            if (e.code === 'Space' && !modal.classList.contains('active') && !chGameOverOverlay.classList.contains('active')) { e.preventDefault(); chPaused = !chPaused; }
+            if (e.key === 'Enter' && chGameOver) { e.preventDefault(); chRestart(); }
             // DEBUG: Shift+L to jump to level 20
             if (e.shiftKey && e.key === 'L' && currentGame === 'catch' && !chGameOver && !modal.classList.contains('active') && !chGameOverOverlay.classList.contains('active')) {
                 e.preventDefault();
