@@ -15,27 +15,86 @@ body:has(#intro[open]) { overflow: hidden }
     position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
 }
 #intro canvas { filter: drop-shadow(0 10px 12px #10041c66) }
+/* La maschera lascia che il blu della notte affiori attraverso l'alba. */
 #intro .night {
-    background: radial-gradient(ellipse at 50% 45%, #73385370, transparent 48%),
-        radial-gradient(ellipse at 47% 60%, #36204a, transparent 70%),
-        radial-gradient(ellipse at 90% 90%, #192749, transparent 50%),
-        linear-gradient(155deg,#151637,#080819 65%);
-    transition: filter 1s .45s, opacity 1s .45s;
+    --horizon: 63%; --east: 83%; --west: 16%; --altitude: 27%;
+    --diameter: min(15vw,24vh);
+    background: radial-gradient(ellipse at 38% 65%,#44255b,#12183e 60%,#04091f);
 }
-#intro.reading .night { filter: blur(6px); opacity: .46 }
+#intro .sky {
+    overflow:hidden; transition: filter 1s .45s, opacity 1s .45s;
+    transform: translate(var(--drift,0px),var(--lift,0px)) scale(1.035);
+}
+#intro .stars, #intro .dust, #intro .dawn { position:absolute; inset:0 }
+#intro .moon, #intro .sun {
+    position:absolute; width:var(--diameter); aspect-ratio:1; border-radius:50%;
+    translate:-50% -50%;
+}
+#intro .moon {
+    top:var(--altitude); left:var(--west);
+    background:
+        radial-gradient(circle at 30% 33%,#888fc423 8%,transparent 10%),
+        radial-gradient(circle at 41% 47%,#929bcc21 4%,transparent 6%),
+        radial-gradient(circle at 64% 74%,#7980b326 11%,transparent 14%),
+        radial-gradient(circle at 79% 59%,#7980b322 5%,transparent 7%),
+        radial-gradient(circle at 38% 28%,#fffef1 15%,#e0e6ff 65%,#a7b0dc);
+    box-shadow:inset 3px 4px 12px #fff,0 0 16px #eff4ff96,0 0 75px #9caaff88,0 0 150px #7775ff80;
+}
+#intro .dawn {
+    mask-image:linear-gradient(90deg,transparent 27%,#000 73%);
+    background:radial-gradient(ellipse 42% 38% at var(--east) var(--horizon),#ffef9d,#ff966478,transparent),
+        linear-gradient(#352452,#9a548c calc(var(--horizon) - 30%),#f0878e calc(var(--horizon) - 14%),
+        #ffbc70 var(--horizon),#bf607a calc(var(--horizon) + 10%),#3c285a);
+}
+#intro .sun {
+    left:var(--east); top:var(--horizon); width:calc(.83 * var(--diameter));
+    transform:translateY(-13%); background:linear-gradient(#fffef0,#ffdf81);
+    box-shadow:0 0 28px #fff691,0 0 80px 20px #ffbd4dad;
+}
+#intro .rays {
+    position:absolute; left:var(--east); top:var(--horizon); translate:-50% -50%;
+    width:min(125vmax,150vmin); aspect-ratio:1;
+    background:repeating-conic-gradient(transparent 0deg 7deg,#fff1ad35 12deg,transparent 17deg 24deg);
+    mask-image:radial-gradient(closest-side,black,transparent);
+    animation:dawn-rays 24s ease-in-out infinite alternate;
+}
+@keyframes dawn-rays { to { transform:rotate(11deg); opacity:.52 } }
+#intro .mist {
+    position:absolute; inset:var(--horizon) 0 0;
+    background:radial-gradient(ellipse 27% 55% at var(--east) 0,#fff6b8,#ffbf7180,transparent),
+        linear-gradient(#ffbd7c,#ce7287 22%,#703e72 57%,#30214d);
+    filter:blur(3px);
+}
+#intro .night canvas, #intro .inscription { transition:filter 1s .45s,opacity 1s .45s }
+#intro.reading .sky { filter:blur(3px); opacity:.58 }
+#intro.reading canvas { filter:blur(7px); opacity:.24 }
+#intro.reading .inscription { opacity:0 }
 #intro .sky i {
-    position: absolute; width: var(--size); aspect-ratio: 1;
-    color: #ffdda7; background: currentColor; border-radius: 50%;
-    box-shadow: 0 0 7px currentColor; opacity: .65;
-    animation: drifting var(--speed) ease-in-out infinite alternate;
-    animation-delay: var(--delay);
+    position:absolute; width:var(--size); aspect-ratio:1;
+    color:#fff4db; background:currentColor; border-radius:50%; opacity:.7;
+    box-shadow:0 0 6px currentColor;
+    animation:glimmer var(--speed) var(--delay) ease-in-out infinite alternate;
 }
-#intro .sky i:nth-child(3n) { color: #cacaff }
-#intro .sky i:nth-child(12n) {
-    clip-path: polygon(50% 0,58% 40%,100% 50%,58% 60%,50% 100%,42% 60%,0 50%,42% 40%);
-    height: calc(var(--size) * 1.45);
+#intro .dust i { color:#ffe591; animation-name:drifting }
+#intro .stars i:nth-child(3n) { color:#cacaff }
+#intro .stars i:nth-child(12n) {
+    clip-path:polygon(50% 0,58% 40%,100% 50%,58% 60%,50% 100%,42% 60%,0 50%,42% 40%);
+    height:calc(var(--size) * 1.45);
 }
-@keyframes drifting { from {opacity:.25} to {transform:translate(8px,-32px);opacity:1} }
+@keyframes glimmer { from {opacity:.18} to {opacity:1} }
+@keyframes drifting { from {opacity:.18} to {transform:translate(12px,-48px);opacity:1} }
+#intro .moon-word { color:#343976; text-shadow:0 0 7px #8286ff88 }
+#intro .dawn-word { color:#8c300d; text-shadow:0 0 7px #ffa0289c }
+@media (max-aspect-ratio: 6/5) {
+    #intro .night { --altitude:14%; --west:15%; --east:84%; --horizon:87%; --diameter:19vmin }
+    #intro .dawn { mask-image:linear-gradient(145deg,transparent 29%,black 78%) }
+    #intro .night .inscription { text-shadow:0 2px 6px #23112e }
+}
+@media (max-width:980px) {
+    #intro .moon, #intro .sun, #intro .mist, #intro .rays { transition:top 1s .35s,width 1s .35s }
+    #intro.reading .night { --altitude:7%; --horizon:95%; --diameter:min(17vw,14vh) }
+    #intro.reading article { top:50%; max-height:76% }
+}
 #intro .inscription {
     position: absolute; width: 100%; top: min(14%, calc(50% - var(--unit)*4.27));
     transform: translateY(-50%); font: 400 clamp(32px,calc(var(--unit)*.75),88px)/1 var(--script);
@@ -46,15 +105,19 @@ body:has(#intro[open]) { overflow: hidden }
     margin: 0 .95em; font: 400 .36em serif; color: #edbe88;
 }
 #intro .skip {
-    position: absolute; top: max(6px,env(safe-area-inset-top)); right: 6px;
-    padding: 14px 18px; background: transparent; font-size: 14px; color:#dfd3e1;
+    position:absolute; top:calc(16px + env(safe-area-inset-top)); right:calc(16px + env(safe-area-inset-right));
+    padding:9px 16px; background:#1b112f68; color:#fff4ec; font-size:14px;
+    border:1px solid #fff4e642; border-radius:999px;
+    transition:background .3s,border-color .3s;
 }
+#intro .skip:hover { background:#271737ad; border-color:#ffe6c491 }
+#intro .skip:focus-visible { outline:2px solid #ffe6c4ac; outline-offset:3px }
 #intro .skip::after { content: " ›"; margin-left: 4px }
 #intro .intro-status { position: absolute; inset: 48% 10% auto }
 #intro .intro-status span::before { content:"✧"; display:block; font-size:32px; margin-bottom:10px }
 #intro .envelope {
-    position: absolute; left: 50%; top: calc(50% + 2.29 * var(--unit));
-    width: clamp(104px,calc(2.84 * var(--unit)),320px); aspect-ratio: 1.64;
+    position: absolute; left: 50%; top: calc(50% + 3.52 * var(--unit));
+    width: clamp(98px,calc(2.48 * var(--unit)),280px); aspect-ratio: 1.64;
     container-type: inline-size; border-radius: 5px;
     background: linear-gradient(#c49872,#fff1ce);
     box-shadow: 0 12px 26px #10021099, 0 0 32px #ffcd842e;
@@ -63,6 +126,12 @@ body:has(#intro[open]) { overflow: hidden }
     transition: scale .35s, box-shadow .35s; transform-origin: 0 0;
 }
 #intro:not(.reading) .envelope:hover { scale:1.05; box-shadow:0 10px 40px #ffbb7766 }
+#intro:not(.reading) .envelope::before, #intro:not(.reading) .envelope::after {
+    content:"✦"; position:absolute; left:-9%; top:13%; color:#fff5cb;
+    font:22px/1 serif; text-shadow:0 0 9px #ffdf71;
+    animation:glimmer 1.65s ease-in-out infinite alternate;
+}
+#intro:not(.reading) .envelope::after { left:103%; top:63%; animation-delay:-1.6s; font-size:16px }
 @keyframes land {
     from {opacity:0; transform:translate(-50%,-155%) rotate(9deg)}
     72% {opacity:1; transform:translate(-50%,-45%) rotate(-6deg)}
@@ -117,10 +186,11 @@ body:has(#intro[open]) { overflow: hidden }
 }
 #intro [hidden] { display:none }
 @media (max-height:520px) {
-    #intro article { max-height:78%; top:55% }
+    #intro.reading article { max-height:calc(100% - 104px); top:calc(50% + 15px) }
     #intro .inscription { font-size:7dvh }
 }
 @media (prefers-reduced-motion:reduce) {
-    #intro *, #intro { animation:none !important; transition:none !important }
+    #intro *, #intro, #intro *::before, #intro *::after { animation:none !important; transition:none !important }
     #intro.reading .envelope { display:none }
+    #intro:not(.reading) .envelope:hover { scale:1 }
 }
