@@ -1,0 +1,126 @@
+body:has(#intro[open]) { overflow: hidden }
+#intro {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    max-width: none; max-height: none; overflow: hidden; border: none;
+    color: #ffe6c1; background: #09091c; text-align: center;
+    transition: opacity .75s; perspective: 1100px;
+    --script: "Great Vibes", "Apple Chancery", cursive;
+    --unit: min(10dvh, 14.5vw);
+}
+#intro::backdrop { background: transparent }
+#intro.leaving { opacity: 0; pointer-events: none }
+#intro button { cursor: pointer; border: none; color: inherit; font: inherit }
+#intro :focus-visible { outline: 2px solid #ecae64; outline-offset: 4px }
+#intro .night, #intro .sky, #intro canvas {
+    position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+}
+#intro canvas { filter: drop-shadow(0 10px 12px #10041c66) }
+#intro .night {
+    background: radial-gradient(ellipse at 50% 45%, #73385370, transparent 48%),
+        radial-gradient(ellipse at 47% 60%, #36204a, transparent 70%),
+        radial-gradient(ellipse at 90% 90%, #192749, transparent 50%),
+        linear-gradient(155deg,#151637,#080819 65%);
+    transition: filter 1s .45s, opacity 1s .45s;
+}
+#intro.reading .night { filter: blur(6px); opacity: .46 }
+#intro .sky i {
+    position: absolute; width: var(--size); aspect-ratio: 1;
+    color: #ffdda7; background: currentColor; border-radius: 50%;
+    box-shadow: 0 0 7px currentColor; opacity: .65;
+    animation: drifting var(--speed) ease-in-out infinite alternate;
+    animation-delay: var(--delay);
+}
+#intro .sky i:nth-child(3n) { color: #cacaff }
+#intro .sky i:nth-child(12n) {
+    clip-path: polygon(50% 0,58% 40%,100% 50%,58% 60%,50% 100%,42% 60%,0 50%,42% 40%);
+    height: calc(var(--size) * 1.45);
+}
+@keyframes drifting { from {opacity:.25} to {transform:translate(8px,-32px);opacity:1} }
+#intro .inscription {
+    position: absolute; width: 100%; top: min(14%, calc(50% - var(--unit)*4.27));
+    transform: translateY(-50%); font: 400 clamp(32px,calc(var(--unit)*.75),88px)/1 var(--script);
+    text-shadow: 0 0 25px #ffae7077;
+}
+#intro .inscription::before, #intro .inscription::after {
+    content: "✧"; display: inline-block; vertical-align: middle;
+    margin: 0 .95em; font: 400 .36em serif; color: #edbe88;
+}
+#intro .skip {
+    position: absolute; top: max(6px,env(safe-area-inset-top)); right: 6px;
+    padding: 14px 18px; background: transparent; font-size: 14px; color:#dfd3e1;
+}
+#intro .skip::after { content: " ›"; margin-left: 4px }
+#intro .intro-status { position: absolute; inset: 48% 10% auto }
+#intro .intro-status span::before { content:"✧"; display:block; font-size:32px; margin-bottom:10px }
+#intro .envelope {
+    position: absolute; left: 50%; top: calc(50% + 2.29 * var(--unit));
+    width: clamp(104px,calc(2.84 * var(--unit)),320px); aspect-ratio: 1.64;
+    container-type: inline-size; border-radius: 5px;
+    background: linear-gradient(#c49872,#fff1ce);
+    box-shadow: 0 12px 26px #10021099, 0 0 32px #ffcd842e;
+    transform: translate(-50%,-50%) rotate(-5deg);
+    animation: land 1s both, hovering 4s 1s infinite ease-in-out;
+    transition: scale .35s, box-shadow .35s; transform-origin: 0 0;
+}
+#intro:not(.reading) .envelope:hover { scale:1.05; box-shadow:0 10px 40px #ffbb7766 }
+@keyframes land {
+    from {opacity:0; transform:translate(-50%,-155%) rotate(9deg)}
+    72% {opacity:1; transform:translate(-50%,-45%) rotate(-6deg)}
+}
+@keyframes hovering { 50% {transform:translate(-50%,calc(-50% - 6px)) rotate(-3deg)} }
+#intro .envelope :where(span) { position:absolute; inset:0; border-radius:inherit }
+#intro .pocket {
+    background: linear-gradient(32deg,#f7dfb7 49.5%,transparent 50%) left/51% 100% no-repeat,
+        linear-gradient(-32deg,#f7dfb7 49.5%,transparent 50%) right/51% 100% no-repeat,
+        linear-gradient(#eac798,#fff3d4);
+    clip-path:polygon(0 0,50% 49%,100% 0,100% 100%,0 100%);
+}
+#intro .flap {
+    z-index: 1; background: linear-gradient(#fff6e2,#f8e4bf 48%,#bd8b56 51%);
+    clip-path:polygon(0 0,100% 0,50% 52%); transform-origin: top;
+}
+#intro .insert { inset: 5% 5% 0; background:#fff3dc; box-shadow:inset 0 0 10px #d4ad77 }
+#intro .wax {
+    z-index:2; margin:auto; width:16%; height:26%; transform: translateY(-40%);
+    font: 16cqw/1 Georgia,serif; color:#a51a37; text-shadow:0 2px 2px #590818,0 -1px 1px #ff948a;
+}
+#intro .invite { top:55%; color:#702339; font: 400 20cqw/1.3 var(--script) }
+#intro.reading .envelope { animation: depart 1.55s both; pointer-events:none }
+#intro.reading .wax, #intro.reading .invite { opacity:0; transition:opacity .25s }
+#intro.reading .flap { animation: unfold .7s both }
+#intro.reading .insert { animation: extract .95s .52s both }
+@keyframes unfold {
+    0%,49% {z-index:1} 50%,100% {z-index:0} to {transform:perspective(600px) rotateX(180deg)}
+}
+@keyframes extract { 65% {transform:translateY(-105%)} to {transform:translateY(-125%) scale(1.35)} }
+@keyframes depart { 65% {transform:translate(-50%,-50%)} to {opacity:0;transform:translate(-50%,10%)} }
+#intro article {
+    position:absolute; left:50%; top:51%; width:min(92%,660px); max-height:85%;
+    transform:translate(-50%,-50%); overflow:auto; overscroll-behavior:contain;
+    padding:clamp(23px,5vw,52px); text-align:left; color:#47252b;
+    font:italic 600 clamp(21px,2.6vh,25px)/1.32 "Cormorant Garamond",Georgia,serif;
+    background: url("data:image/svg+xml,%3Csvg viewBox='0 0 140 140' width='140' height='140' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3'/%3E%3C/filter%3E%3Cpath fill='%23000' opacity='.12' filter='url(%23n)' d='M0 0h140v140H0z'/%3E%3C/svg%3E"), #fff3da;
+    box-shadow: inset 0 0 38px #cf985978, 0 20px 70px #08021988;
+    border-radius:5px; scrollbar-color:#b98266 transparent;
+    animation: approach .85s 1.14s both;
+}
+@keyframes approach {
+    from {opacity:0; transform:translate(-50%,-53%) translateZ(-700px) rotateX(34deg) scale(.5,.32)}
+    42% {opacity:1}
+}
+#intro h2 { font:400 48px/1.2 var(--script); text-align:center; color:#84223d }
+#intro p { margin-top:.8em }
+#intro p:last-of-type { text-align:right }
+#intro .enter {
+    display:block; margin:1.4em auto 0; background:#82213f; color:#fff6e3;
+    padding:13px 26px; border-radius:32px; font:500 17px Outfit,sans-serif;
+}
+#intro [hidden] { display:none }
+@media (max-height:520px) {
+    #intro article { max-height:78%; top:55% }
+    #intro .inscription { font-size:7dvh }
+}
+@media (prefers-reduced-motion:reduce) {
+    #intro *, #intro { animation:none !important; transition:none !important }
+    #intro.reading .envelope { display:none }
+}

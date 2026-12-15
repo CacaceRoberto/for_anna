@@ -219,8 +219,37 @@
 
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }
     </style>
+    <link rel="stylesheet" href="intro.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&amp;family=Great+Vibes&amp;display=swap" media="print" onload="this.media='all'">
 </head>
 <body>
+    <dialog id="intro" aria-label="Un mazzo di rose per Anna">
+        <div class="night" aria-hidden="true">
+            <div class="sky"></div>
+            <canvas></canvas>
+            <div class="inscription">Per Anna</div>
+        </div>
+        <div class="intro-status" role="status">
+            <span>Preparo le rose…</span>
+            <button hidden class="enter" aria-label="Entra nel menu">Entra</button>
+        </div>
+        <button hidden class="envelope" aria-label="Aprimi, leggi la lettera">
+            <span class="flap"></span><span class="insert"></span>
+            <span class="pocket"></span><span class="wax">♥</span>
+            <span class="invite">Aprimi</span>
+        </button>
+        <article hidden tabindex="0" aria-labelledby="letter-title">
+            <h2 id="letter-title">Per Anna</h2>
+            <p>So che non ti piace il romanticismo, o meglio, un po' ti piace ma non troppo, e può sembrarti strano questo, ma ho pensato di farti questo pensiero. Ultimamente ti ho vista un po' giù, e mi dispiace, quindi volevo provare a tirarti su.</p>
+            <p>Mi hai detto più volte che nessuno ti ha mai regalato delle rose, beh, allora ho pensato di farlo io. So che non sono reali, ma te le voglio dedicare lo stesso, perché sei una ragazza bella, e anche tanto. Sei come la luna, come l'alba che vedo ogni mattina. E magari un giorno quelle rose saranno reali, che siano da parte mia o di chiunque altra persona.</p>
+            <p>E scusami se a volte ti appallisco con le mie solite domande stupide.</p>
+            <p>Questo mazzo è per te, che sei stupendamente bella.</p>
+            <p>Dal tuo amichetto</p>
+            <button class="enter" aria-label="Continua al menu dei giochi">Continua 💫</button>
+        </article>
+        <button class="skip" aria-label="Salta l'intro">Salta</button>
+    </dialog>
+    <script src="intro.js"></script>
     <div class="bg-layer bg-gradient"></div>
     <div class="bg-layer bg-grid"></div>
     <div class="bg-layer"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
