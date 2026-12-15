@@ -82,7 +82,7 @@ body:has(#intro[open]) { overflow: hidden }
 #intro .insert { inset: 5% 5% 0; background:#fff3dc; box-shadow:inset 0 0 10px #d4ad77 }
 #intro .wax {
     z-index:2; margin:auto; width:16%; height:26%; transform: translateY(-40%);
-    font: 16cqw/1 Georgia,serif; color:#a51a37; text-shadow:0 2px 2px #590818,0 -1px 1px #ff948a;
+    color:#a51a37; filter: drop-shadow(0 -1px 1px #ff948a) drop-shadow(0 2px 2px #590818);
 }
 #intro .invite { top:55%; color:#702339; font: 400 20cqw/1.3 var(--script) }
 #intro.reading .envelope { animation: depart 1.55s both; pointer-events:none }
