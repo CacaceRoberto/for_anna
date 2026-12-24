@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#09091c">
+    <title>Una sera a Parigi, per Anna</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&amp;family=Great+Vibes&amp;family=Outfit:wght@400;500;600&amp;display=swap">
+    <link rel="stylesheet" href="parigi.css">
+    <style>html, body { margin: 0; height: 100%; background: #09091c; overflow: hidden; overscroll-behavior: none } main { height: 100dvh !important }</style>
+</head>
+<body>
+<main class="parigi" id="parigi">
+<canvas class="scena" tabindex="0" aria-label="Torre Eiffel in 3D. Trascina per girarla, avvicina con due dita o con la rotella"></canvas>
+<div class="velo" aria-hidden="true"></div>
+<header class="tempi">
+<div class="tempo" data-tempo="natale">
+<span class="nome">Sorpresa di Natale</span>
+<span class="cifre" role="timer"></span>
+<button type="button" class="rivedi">Rileggi la lettera</button>
+</div>
+<div class="tempo" data-tempo="capodanno">
+<span class="nome">Sorpresa del 31</span>
+<span class="cifre" role="timer"></span>
+<button type="button" class="rivedi">Rivedi i fuochi</button>
+</div>
+</header>
+<div class="fine">
+<span class="nome">I fuochi finiscono tra</span>
+<span class="cifre" role="timer"></span>
+<span class="binario"><span class="barra"></span></span>
+</div>
+<p class="senza" hidden="hidden">Sei bella</p>
+<p class="invito" role="status"></p>
+<footer class="fondo">
+<a class="giochi" href="index.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Giochi</a>
+<button type="button" class="trovate"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3z"></path><path d="M3 6l9 7 9-7"></path></svg><b></b></button>
+</footer>
+<div class="annuncio" hidden="hidden">
+<p>Babbo Natale ha una lettera per te</p>
+<button type="button">Prendi la lettera</button>
+</div>
+<button type="button" class="ultima" aria-label="C'è un'altra letterina per te, aprila" hidden="hidden"><span class="retro"></span><span class="tasca"></span><span class="lembo"></span><span class="sigillo"><svg viewBox="0 0 32 32" width="100%" height="100%" aria-hidden="true"><path fill="currentColor" d="M16 28C6 20 3 15 3 10.5A6.5 6.5 0 0 1 16 8a6.5 6.5 0 0 1 13 2.5C29 15 26 20 16 28z"></path></svg></span><span class="aprimi">Aprimi</span></button>
+<div class="saluti" hidden="hidden">
+<button type="button" class="ancora">Rivedi i fuochi</button>
+<button type="button" class="basta">Torna alla torre</button>
+</div>
+<div class="raccolta" role="dialog" aria-label="Le letterine trovate" hidden="hidden">
+<div class="cassetto">
+<h2>Le tue letterine</h2>
+<ul></ul>
+<button type="button" class="indietro">Torna alla torre</button>
+</div>
+</div>
+<div class="lettura" role="dialog" aria-label="Lettera per Anna" hidden="hidden">
+<div class="busta" aria-hidden="true"><span class="retro"></span><span class="lembo"></span><span class="carta"></span><span class="tasca"></span><span class="sigillo"><svg viewBox="0 0 32 32" width="100%" height="100%"><path fill="currentColor" d="M16 28C6 20 3 15 3 10.5A6.5 6.5 0 0 1 16 8a6.5 6.5 0 0 1 13 2.5C29 15 26 20 16 28z"></path></svg></span></div>
+<article class="foglio" tabindex="-1">
+<h2>Per Anna</h2>
+<div class="testo"></div>
+<small></small>
+<button type="button" class="chiudi">Chiudi</button>
+</article>
+</div>
+<nav class="tastiera" aria-label="Letterine sulla torre"></nav>
+</main>
+<script type="module">
+    import {avvia} from './parigi.js';
+    import messaggi from './messaggi.js';
+    // Per provare le sorprese prima del tempo:
+    //   parigi.html?prova=natale   Babbo Natale arriva dopo pochi secondi
+    //   parigi.html?prova=fuochi   partono i fuochi del 31
+    // In prova non viene salvato niente.
+    const prova = new URLSearchParams(location.search).get('prova') || '';
+    const rileggi = async () => (await import('./messaggi.js?v=' + Date.now())).default;
+    window.pagina = avvia(document.querySelector('#parigi'), messaggi, {prova, rileggi});
+</script>
+</body>
+</html>

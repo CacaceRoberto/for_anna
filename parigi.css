@@ -1,0 +1,158 @@
+/* Stessi colori, corsivo e carta della lettera con le rose. */
+.parigi {
+    --corsivo: "Great Vibes", "Apple Chancery", cursive;
+    --lettera: "Cormorant Garamond", Georgia, serif;
+    --crema: #ffe6c1; --oro: #edbe88; --notte: #09091c; --vino: #82213f;
+    position: relative; width: 100%; height: 100%; overflow: hidden;
+    container-type: size; color: var(--crema); background: var(--notte);
+    font: 400 16px/1.4 Outfit, system-ui, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+}
+.parigi *, .parigi *::before, .parigi *::after { box-sizing: border-box }
+.parigi [hidden] { display: none !important }
+.parigi p, .parigi h2, .parigi ul { margin: 0; padding: 0; list-style: none }
+.parigi button, .parigi a { font: inherit; color: inherit; cursor: pointer; text-decoration: none }
+.parigi :focus-visible { outline: 2px solid var(--oro); outline-offset: 3px }
+.parigi .scena { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; outline-offset: -4px; user-select: none; -webkit-user-select: none }
+.parigi .scena:active { cursor: grabbing }
+.parigi .velo {
+    position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(#070a20d9, #070a2000 19%), linear-gradient(#0a081c00 80%, #0a081cd9);
+}
+
+/* ---- I due timer, con la punta della torre in mezzo ---- */
+.parigi .tempi {
+    position: absolute; top: calc(18px + env(safe-area-inset-top)); left: 0; right: 0; margin: auto;
+    width: min(100%, 720px); padding: 0 14px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 34px; text-align: center;
+    transition: opacity .6s, transform .6s; pointer-events: none;
+}
+.parigi .nome { display: block; font-size: 14px; font-weight: 400; color: #ffe6c1d9 }
+.parigi .cifre { display: block; font: 600 33px/1.12 var(--lettera); font-variant-numeric: lining-nums; white-space: nowrap; text-shadow: 0 0 22px #ffae7077; color: #fff1da }
+.parigi .cifre i { display: inline-block; width: .5em; text-align: center; font-style: normal }
+.parigi .cifre .punti { width: .25em; opacity: .7 }
+.parigi .cifre .giorni { width: auto; margin: 0 .3em 0 .04em; font-size: .62em; opacity: .85 }
+.parigi .vicino .cifre { color: #ffcf7a; animation: parigi-batte 1s ease-in-out infinite }
+@keyframes parigi-batte { 50% { transform: scale(1.06) } }
+.parigi .rivedi { display: none; pointer-events: auto; min-height: 44px; padding: 0 4px; background: none; border: 0; font-size: 15px; text-decoration: underline; text-decoration-color: #edbe88aa; text-underline-offset: 5px }
+.parigi .passato .cifre { display: none }
+.parigi .passato .rivedi { display: inline-block }
+@container (min-width: 700px) {
+    .parigi .tempi { gap: 120px; top: 26px }
+    .parigi .tempi .cifre { font-size: 46px }
+    .parigi .nome { font-size: 15px }
+}
+
+/* ---- Timer dei fuochi ---- */
+.parigi .fine {
+    position: absolute; top: calc(18px + env(safe-area-inset-top)); left: 50%; width: 210px; margin-left: -105px; text-align: center;
+    opacity: 0; transform: translateY(-14px); transition: opacity .7s, transform .7s; pointer-events: none;
+}
+.parigi .fine .cifre { font-size: 46px }
+.parigi .binario { display: block; height: 2px; margin: 4px auto 0; width: 120px; background: #ffe6c12e; border-radius: 2px }
+.parigi .barra { display: block; height: 100%; background: var(--oro); border-radius: 2px; transform-origin: left }
+.parigi[data-modo=fuochi] .fine { opacity: 1; transform: none }
+.parigi[data-modo=fuochi] .tempi, .parigi[data-modo=scritta] .tempi { opacity: 0; transform: translateY(-14px); visibility: hidden; transition: opacity .6s, transform .6s, visibility 0s .6s }
+
+/* ---- In basso ---- */
+.parigi .invito {
+    position: absolute; left: 24px; right: 24px; bottom: calc(80px + env(safe-area-inset-bottom)); text-align: center; pointer-events: none;
+    font: italic 600 21px/1.2 var(--lettera); text-shadow: 0 1px 8px #09091c, 0 0 22px #09091c; transition: opacity .8s;
+}
+.parigi .invito.via { opacity: 0 }
+@container (min-width: 700px) { .parigi .invito { left: 170px; right: 170px; bottom: calc(26px + env(safe-area-inset-bottom)) } }
+.parigi .fondo {
+    position: absolute; left: 0; right: 0; bottom: calc(16px + env(safe-area-inset-bottom)); padding: 0 16px;
+    display: flex; justify-content: space-between; align-items: center; transition: opacity .6s;
+}
+.parigi .fondo > * { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 18px; border-radius: 999px; font-size: 16px }
+.parigi .giochi { padding-left: 12px !important; background: #1b112f8f; border: 1px solid #fff4e633 }
+.parigi .trovate { background: var(--crema); color: #4e1730 !important; border: 0; box-shadow: 0 6px 22px #04091f80 }
+.parigi .trovate b { font-weight: 600 }
+.parigi .giochi:hover { background: #2a1a47c4 }
+.parigi .trovate:hover { background: #fff3da }
+.parigi:not([data-modo=torre]) .fondo, .parigi:not([data-modo=torre]) .invito { opacity: 0; visibility: hidden }
+
+/* ---- Babbo Natale ---- */
+.parigi .annuncio { position: absolute; left: 0; right: 0; bottom: calc(30px + env(safe-area-inset-bottom)); padding: 0 24px; text-align: center; animation: parigi-sale .7s both }
+.parigi .annuncio p { font: 400 clamp(30px, 8.6cqw, 46px)/1.1 var(--corsivo); text-shadow: 0 2px 12px #09091c, 0 0 30px #09091c; margin-bottom: 16px; text-wrap: balance }
+.parigi .annuncio::before { content: ""; position: absolute; z-index: -1; inset: -70px 0 -60px; background: linear-gradient(#0a081c00, #0a081cd9 45%) }
+.parigi .annuncio button, .parigi .saluti button, .parigi .chiudi, .parigi .indietro {
+    min-height: 50px; padding: 0 28px; border: 0; border-radius: 999px; background: var(--vino); color: #fff6e3; font-size: 17px; font-weight: 500;
+}
+.parigi .annuncio button { background: #b01c3e; box-shadow: 0 8px 30px #04091f99 }
+.parigi .annuncio button:hover, .parigi .chiudi:hover, .parigi .indietro:hover, .parigi .saluti .ancora:hover { background: #c42a4e }
+@keyframes parigi-sale { from { opacity: 0; transform: translateY(18px) } }
+.parigi .saluti { position: absolute; left: 0; right: 0; bottom: calc(26px + env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; padding: 0 16px; animation: parigi-sale 1s both }
+.parigi .saluti button { padding: 0 22px }
+.parigi .saluti .basta { background: #1b112fb3; box-shadow: inset 0 0 0 1px #fff4e64d }
+.parigi .saluti .basta:hover { background: #2a1a47 }
+.parigi .senza { position: absolute; inset: 34% 0 auto; text-align: center; font: 400 84px/1 var(--corsivo); text-shadow: 0 0 40px #ffae70 }
+
+/* ---- La letterina che scende dopo i fuochi ---- */
+.parigi .ultima {
+    position: absolute; left: 50%; bottom: calc(46px + env(safe-area-inset-bottom)); width: 156px; margin-left: -78px; aspect-ratio: 1.5; padding: 0; border: 0; border-radius: 5px;
+    background: none; box-shadow: 0 12px 30px #04091fb3, 0 0 44px #ffcf7a66;
+    animation: parigi-scende 2.6s cubic-bezier(.3, .7, .3, 1) both, parigi-dondola 4s 2.6s ease-in-out infinite;
+}
+.parigi .ultima span { position: absolute; inset: 0; border-radius: 5px }
+.parigi .ultima .lembo { animation: none; z-index: 3 }
+.parigi .ultima .sigillo { z-index: 4; inset: 34% 0 auto; margin: auto; width: 19%; color: #b01c3e; filter: drop-shadow(0 2px 2px #59081866) }
+.parigi .ultima .aprimi { z-index: 4; inset: 62% 0 auto; font: 400 28px/1 var(--corsivo); color: #702339 }
+.parigi .ultima:hover { box-shadow: 0 12px 34px #04091fb3, 0 0 60px #ffcf7aa6 }
+@keyframes parigi-scende { from { opacity: 0; transform: translate(-60px, -62cqh) rotate(-24deg) scale(.4) } 35% { opacity: 1; transform: translate(34px, -40cqh) rotate(14deg) scale(.6) } 70% { transform: translate(-14px, -13cqh) rotate(-9deg) scale(.85) } to { transform: rotate(-3deg) } }
+@keyframes parigi-dondola { 0%, 100% { transform: rotate(-3deg) } 50% { transform: translateY(-7px) rotate(2deg) } }
+
+/* ---- Lettera ---- */
+.parigi .lettura { position: absolute; inset: 0; display: grid; place-items: center; background: #0a0820a6; -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); perspective: 1100px; transition: opacity .36s; animation: parigi-buio .4s both }
+@keyframes parigi-buio { from { opacity: 0 } }
+.parigi .lettura.chiude { opacity: 0 }
+.parigi .busta { position: absolute; width: min(66cqw, 300px); aspect-ratio: 1.5; animation: parigi-busta 1.5s both; pointer-events: none }
+.parigi .busta span { position: absolute; inset: 0; border-radius: 5px }
+.parigi .retro { background: #d9b483 }
+.parigi .lembo { background: linear-gradient(#fff6e2, #f0d6a8); clip-path: polygon(0 0, 100% 0, 50% 58%); transform-origin: top; animation: parigi-lembo .5s .55s both; z-index: 3 }
+.parigi .carta { inset: 6% 5% 4% !important; background: #fff3da; animation: parigi-carta .6s .9s both; z-index: 1 }
+.parigi .tasca { z-index: 2; background: linear-gradient(33.5deg, #f7dfb7 49.6%, transparent 50%) left / 51% 100% no-repeat, linear-gradient(-33.5deg, #f7dfb7 49.6%, transparent 50%) right / 51% 100% no-repeat, linear-gradient(#eac798, #fff3d4); clip-path: polygon(0 0, 50% 52%, 100% 0, 100% 100%, 0 100%) }
+.parigi .busta .sigillo { z-index: 4; inset: 40% 0 auto !important; margin: auto; width: 17%; color: #b01c3e; filter: drop-shadow(0 2px 2px #59081866); animation: parigi-sigillo .3s .42s both }
+@keyframes parigi-busta { 0% { opacity: 0; transform: scale(.2) rotate(-14deg) } 28% { opacity: 1; transform: none } 72% { opacity: 1; transform: none } to { opacity: 0; transform: translateY(26%) scale(.96) } }
+@keyframes parigi-lembo { 50% { z-index: 3 } 51% { z-index: 0 } to { transform: rotateX(180deg); z-index: 0 } }
+@keyframes parigi-carta { to { transform: translateY(-62%) } }
+@keyframes parigi-sigillo { to { opacity: 0; transform: scale(1.5) } }
+.parigi .foglio {
+    position: relative; width: min(88cqw, 460px); max-height: 80cqh; overflow: auto; overscroll-behavior: contain; padding: 30px 30px 26px; text-align: center; color: #47252b;
+    background: radial-gradient(ellipse at 50% 45%, #fff8e6, #fbeacb); border-radius: 5px; box-shadow: inset 0 0 38px #cf985966, 0 20px 70px #080219a6;
+    animation: parigi-foglio .75s 1.08s both; outline: none; scrollbar-color: #b98266 transparent;
+}
+.parigi .lunga .foglio { width: min(90cqw, 620px); padding: 34px clamp(24px, 6cqw, 52px) 30px }
+@keyframes parigi-foglio { from { opacity: 0; transform: translateY(-9%) scale(.55, .4) } 45% { opacity: 1 } }
+.parigi .foglio h2 { font: 400 46px/1.1 var(--corsivo); color: #84223d }
+.parigi .testo { margin: 16px 0 14px; font: italic 600 26px/1.3 var(--lettera); text-wrap: balance; overflow-wrap: break-word }
+.parigi .testo p { white-space: pre-line }
+.parigi .testo p + p { margin-top: .75em }
+.parigi .lunga .testo { font-size: 23px; line-height: 1.36; text-align: left; text-wrap: pretty }
+.parigi .lunga .testo p:only-child { text-align: center }
+.parigi .foglio small { display: block; margin-bottom: 18px; font-size: 14px; color: #7a4a46 }
+
+/* ---- Raccolta ---- */
+.parigi .raccolta { position: absolute; inset: 0; display: grid; place-items: center; background: #0a0820b8; -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); animation: parigi-buio .3s both }
+.parigi .cassetto { width: min(90cqw, 480px); max-height: 82cqh; display: flex; flex-direction: column; padding: 26px 22px 22px; color: #47252b; background: #fff3da; border-radius: 5px; box-shadow: 0 20px 70px #080219a6; text-align: center }
+.parigi .raccolta h2 { font: 400 42px/1.1 var(--corsivo); color: #84223d; margin-bottom: 10px }
+.parigi .raccolta ul { overflow: auto; margin-bottom: 18px }
+.parigi .raccolta li + li { border-top: 1px solid #cf985966 }
+.parigi .raccolta li > * { display: block; width: 100%; min-height: 48px; padding: 12px 6px; background: none; border: 0; color: inherit; text-align: left; font: italic 600 20px/1.25 var(--lettera) }
+.parigi .raccolta li > button:hover { background: #f8e0b4 }
+.parigi .raccolta li > span { font-family: Outfit, sans-serif; font-style: normal; font-weight: 400; font-size: 16px; color: #7a4a46; text-align: center; padding-top: 16px }
+
+/* Pulsanti per la tastiera: si vedono solo quando ci si arriva con Tab. */
+.parigi .tastiera button { position: absolute; left: 50%; bottom: 130px; translate: -50% 0; opacity: 0; pointer-events: none; padding: 12px 18px; border: 0; border-radius: 999px; background: var(--crema); color: #4e1730 }
+.parigi .tastiera button:focus-visible { opacity: 1 }
+.parigi:not([data-modo=torre]) .tastiera { display: none }
+.parigi.senza3d .scena { display: none }
+.parigi.senza3d { background: radial-gradient(ellipse at 50% 90%, #44255b, #12183e 55%, #04091f) }
+.parigi.senza3d .tastiera { position: absolute; inset: 120px 20px 130px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-content: center; overflow: auto }
+.parigi.senza3d .tastiera button { position: static; translate: none; opacity: 1; pointer-events: auto; min-height: 44px }
+
+@media (prefers-reduced-motion: reduce) {
+    .parigi *, .parigi *::before { animation: none !important; transition: none !important }
+    .parigi .busta { display: none }
+}
