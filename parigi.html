@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&amp;family=Great+Vibes&amp;family=Outfit:wght@400;500;600&amp;display=swap">
-    <link rel="stylesheet" href="parigi.css">
+    <link rel="stylesheet" href="parigi.css?v=3">
     <style>html, body { margin: 0; height: 100%; background: #09091c; overflow: hidden; overscroll-behavior: none } main { height: 100dvh !important }</style>
 </head>
 <body>
@@ -19,7 +19,7 @@
 <div class="tempo" data-tempo="natale">
 <span class="nome">Sorpresa di Natale</span>
 <span class="cifre" role="timer"></span>
-<button type="button" class="rivedi">Rileggi la lettera</button>
+<button type="button" class="rivedi">Rivedi il regalo</button>
 </div>
 <div class="tempo" data-tempo="capodanno">
 <span class="nome">Sorpresa del 31</span>
@@ -39,8 +39,16 @@
 <button type="button" class="trovate"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3z"></path><path d="M3 6l9 7 9-7"></path></svg><b></b></button>
 </footer>
 <div class="annuncio" hidden="hidden">
-<p>Babbo Natale ha una lettera per te</p>
-<button type="button">Prendi la lettera</button>
+<p>Babbo Natale ha un pacco per te</p>
+<button type="button">Prendi il pacco</button>
+</div>
+<div class="scarto" hidden="hidden">
+<p role="status"></p>
+<div class="scelte">
+<button type="button" class="passo"></button>
+<button type="button" class="leggila" hidden="hidden">Leggi la lettera</button>
+<button type="button" class="posa" hidden="hidden">Torna alla torre</button>
+</div>
 </div>
 <button type="button" class="ultima" aria-label="C'è un'altra letterina per te, aprila" hidden="hidden"><span class="retro"></span><span class="tasca"></span><span class="lembo"></span><span class="sigillo"><svg viewBox="0 0 32 32" width="100%" height="100%" aria-hidden="true"><path fill="currentColor" d="M16 28C6 20 3 15 3 10.5A6.5 6.5 0 0 1 16 8a6.5 6.5 0 0 1 13 2.5C29 15 26 20 16 28z"></path></svg></span><span class="aprimi">Aprimi</span></button>
 <div class="saluti" hidden="hidden">
@@ -70,7 +78,7 @@
 <nav class="tastiera" aria-label="Letterine sulla torre"></nav>
 </main>
 <script type="module">
-    import {avvia} from './parigi.js';
+    import {avvia} from './parigi.js?v=3';
     import messaggi from './messaggi.js';
     // Per provare le sorprese prima del tempo:
     //   parigi.html?prova=natale   Babbo Natale arriva dopo pochi secondi

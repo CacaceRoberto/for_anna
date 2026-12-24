@@ -52,7 +52,7 @@
 .parigi .binario { display: block; height: 2px; margin: 4px auto 0; width: 120px; background: #ffe6c12e; border-radius: 2px }
 .parigi .barra { display: block; height: 100%; background: var(--oro); border-radius: 2px; transform-origin: left }
 .parigi[data-modo=fuochi] .fine { opacity: 1; transform: none }
-.parigi[data-modo=fuochi] .tempi, .parigi[data-modo=scritta] .tempi { opacity: 0; transform: translateY(-14px); visibility: hidden; transition: opacity .6s, transform .6s, visibility 0s .6s }
+.parigi[data-modo=fuochi] .tempi, .parigi[data-modo=scritta] .tempi, .parigi[data-modo=pacco] .tempi { opacity: 0; transform: translateY(-14px); visibility: hidden; transition: opacity .6s, transform .6s, visibility 0s .6s }
 
 /* ---- In basso ---- */
 .parigi .invito {
@@ -102,6 +102,24 @@
 .parigi .ultima:hover { box-shadow: 0 12px 34px #04091fb3, 0 0 60px #ffcf7aa6 }
 @keyframes parigi-scende { from { opacity: 0; transform: translate(-60px, -62cqh) rotate(-24deg) scale(.4) } 35% { opacity: 1; transform: translate(34px, -40cqh) rotate(14deg) scale(.6) } 70% { transform: translate(-14px, -13cqh) rotate(-9deg) scale(.85) } to { transform: rotate(-3deg) } }
 @keyframes parigi-dondola { 0%, 100% { transform: rotate(-3deg) } 50% { transform: translateY(-7px) rotate(2deg) } }
+
+/* ---- Il pacco da scartare ---- */
+.parigi .scarto { position: absolute; left: 0; right: 0; bottom: calc(26px + env(safe-area-inset-bottom)); padding: 0 20px; text-align: center; pointer-events: none; animation: parigi-sale .6s both }
+.parigi .scarto::before { content: ""; position: absolute; z-index: -1; inset: -60px 0 -60px; background: linear-gradient(#0a081c00, #0a081cc4 60%) }
+.parigi .scarto p { font: 400 clamp(32px, 9cqw, 46px)/1.1 var(--corsivo); text-shadow: 0 2px 12px #09091c, 0 0 30px #09091c; margin-bottom: 14px; text-wrap: balance }
+.parigi .scelte { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center }
+.parigi .scelte button { pointer-events: auto; min-height: 50px; padding: 0 24px; border: 0; border-radius: 999px; background: #b01c3e; color: #fff6e3; font-size: 17px; font-weight: 500; box-shadow: 0 8px 30px #04091f80 }
+.parigi .scelte button:hover { background: #c42a4e }
+.parigi .scelte .piano, .parigi .scelte .posa { background: #1b112fb3; box-shadow: inset 0 0 0 1px #fff4e64d }
+.parigi .scelte .piano:hover, .parigi .scelte .posa:hover { background: #2a1a47 }
+.parigi[data-modo=pacco] .velo { opacity: 0 }
+
+@container (max-height: 520px) and (min-width: 600px) {
+    /* Telefono in orizzontale: le scritte vanno di fianco al pacco. */
+    .parigi .scarto { left: 66%; right: calc(12px + env(safe-area-inset-right)); top: 0; bottom: 0; padding: 0; display: grid; align-content: center }
+    .parigi .scarto::before { display: none }
+    .parigi .scarto p { font-size: 32px }
+}
 
 /* ---- Lettera ---- */
 .parigi .lettura { position: absolute; inset: 0; display: grid; place-items: center; background: #0a0820a6; -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); perspective: 1100px; transition: opacity .36s; animation: parigi-buio .4s both }
