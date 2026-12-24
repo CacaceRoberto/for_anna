@@ -1202,7 +1202,7 @@ var morbido2 = (x) => {
   return x * x * (3 - 2 * x);
 };
 var due = (n) => String(n).padStart(2, "0");
-function avvia(root, messaggi, { prova = "", memoria = true, rileggi } = {}) {
+function avvia(root, messaggi, { prova = "", memoria = true, rileggi, cuoriFinti = false } = {}) {
   const $ = (s) => root.querySelector(s);
   const fine = new AbortController(), ascolta = { signal: fine.signal };
   const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1211,7 +1211,7 @@ function avvia(root, messaggi, { prova = "", memoria = true, rileggi } = {}) {
   const scarto = inizio ? inizio - 6e3 - Date.now() : 0;
   const adesso = () => Date.now() + scarto;
   if (prova) memoria = false;
-  let salvato = { trovate: [], natale: false, fuochi: false };
+  let salvato = { trovate: [], natale: false, fuochi: false, cuori: [], inAttesa: [] };
   if (memoria) try {
     salvato = { ...salvato, ...JSON.parse(localStorage.getItem(CHIAVE) || "{}") };
   } catch {
@@ -1260,8 +1260,50 @@ function avvia(root, messaggi, { prova = "", memoria = true, rileggi } = {}) {
     $(".trovate b").textContent = `${n} di ${lettere.length}`;
     $(".trovate").setAttribute("aria-label", `Letterine trovate: ${n} di ${lettere.length}. Apri per rileggerle`);
   }
+  const archivio = (/^https:\/\/[\w.-]+\.(firebasedatabase\.app|firebaseio\.com)/.exec((messaggi.cuori || "").trim()) || [""])[0];
+  if (messaggi.cuori?.trim() && !archivio) console.warn("Cuori: l'indirizzo in messaggi.js non sembra quello di un Realtime Database");
+  const conCuori = Boolean(archivio) || cuoriFinti;
+  let cuoreOra = null;
+  const testoCuore = (id) => id === "natale" ? "La lettera di Babbo Natale" : id === "capodanno" ? "La letterina del 31" : lettere[Number(id.slice(-2)) - 1] || id;
+  function dipingiCuore() {
+    const si = cuoreOra && salvato.cuori.includes(cuoreOra);
+    $(".cuore").setAttribute("aria-pressed", String(Boolean(si)));
+  }
+  async function mandaCuore(id) {
+    const si = salvato.cuori.includes(id);
+    try {
+      const r = await fetch(`${archivio}/cuori/${id}.json`, si ? { method: "PUT", body: JSON.stringify(testoCuore(id).slice(0, 190)), keepalive: true } : { method: "DELETE", keepalive: true });
+      if (!r.ok) throw new Error(`risposta ${r.status}`);
+      if (salvato.cuori.includes(id) !== si) return mandaCuore(id);
+      salvato.inAttesa = salvato.inAttesa.filter((x) => x !== id);
+      salva();
+    } catch (errore) {
+      console.warn("Cuore non ancora arrivato, riprovo più tardi:", errore.message);
+    }
+  }
+  const smaltisci = () => {
+    if (archivio && !prova) [...salvato.inAttesa].forEach(mandaCuore);
+  };
+  $(".cuore").addEventListener("click", () => {
+    const id = cuoreOra;
+    if (!id) return;
+    const si = !salvato.cuori.includes(id);
+    salvato.cuori = si ? [...salvato.cuori, id] : salvato.cuori.filter((x) => x !== id);
+    dipingiCuore();
+    if (!archivio || prova) return salva();
+    const giaInVolo = salvato.inAttesa.includes(id);
+    if (!giaInVolo) salvato.inAttesa.push(id);
+    salva();
+    mandaCuore(id);
+  }, ascolta);
+  window.addEventListener("online", smaltisci, ascolta);
+  smaltisci();
   let leggendo = false, dopo = null, fuocoPrima = null;
-  function leggi({ titolo, testo, piede = "", lunga = false }, allaFine) {
+  function leggi({ titolo, testo, piede = "", lunga = false, cuore = null }, allaFine) {
+    cuoreOra = conCuori ? cuore : null;
+    mostra(".cuore", Boolean(cuoreOra));
+    mostra(".nota", Boolean(cuoreOra));
+    dipingiCuore();
     leggendo = true;
     dopo = allaFine || null;
     fuocoPrima = root.ownerDocument.activeElement;
@@ -1306,7 +1348,7 @@ function avvia(root, messaggi, { prova = "", memoria = true, rileggi } = {}) {
       contatore();
     }
     parigi?.segna(i, true);
-    leggi({ titolo: "Per Anna", testo: lettere[i], piede: `Letterina ${salvato.trovate.indexOf(i) + 1} di ${lettere.length}` }, () => {
+    leggi({ cuore: `letterina-${due(i + 1)}`, titolo: "Per Anna", testo: lettere[i], piede: `Letterina ${salvato.trovate.indexOf(i) + 1} di ${lettere.length}` }, () => {
       torna();
       if (nuova) brilla(salvato.trovate.length === lettere.length ? 14 : 5);
       if (nuova && salvato.trovate.length === lettere.length) avviso("Le hai trovate tutte");
@@ -1320,15 +1362,16 @@ function avvia(root, messaggi, { prova = "", memoria = true, rileggi } = {}) {
     }
     salvato.natale = true;
     salva();
-    leggi({ titolo: "Per Anna", testo: testo.trim() || "Buon Natale, Anna 💕", lunga: true, piede: "Consegnata da Babbo Natale" }, allaFine);
+    leggi({ titolo: "Per Anna", testo: testo.trim() || "Buon Natale, Anna 💕", cuore: "natale", lunga: true, piede: "Consegnata da Babbo Natale" }, allaFine);
   }
   function raccolta() {
     const lista = $(".raccolta ul");
     lista.replaceChildren();
-    const riga = (testo, fn) => {
+    const riga = (testo, fn, id) => {
       const li = document.createElement("li");
       const b = document.createElement(fn ? "button" : "span");
       b.textContent = testo;
+      if (conCuori && salvato.cuori.includes(id)) b.className = "amata";
       if (fn) b.onclick = () => {
         mostra(".raccolta", false);
         fn();
@@ -1336,9 +1379,9 @@ function avvia(root, messaggi, { prova = "", memoria = true, rileggi } = {}) {
       li.append(b);
       lista.append(li);
     };
-    if (adesso() >= NATALE && salvato.natale) riga("La lettera di Babbo Natale", () => letteraBabbo());
-    if (adesso() >= CAPODANNO && salvato.fuochi) riga("La letterina del 31", () => letteraCapodanno());
-    salvato.trovate.forEach((i) => riga(lettere[i], () => letterina(i)));
+    if (adesso() >= NATALE && salvato.natale) riga("La lettera di Babbo Natale", () => letteraBabbo(), "natale");
+    if (adesso() >= CAPODANNO && salvato.fuochi) riga("La letterina del 31", () => letteraCapodanno(), "capodanno");
+    salvato.trovate.forEach((i) => riga(lettere[i], () => letterina(i), `letterina-${due(i + 1)}`));
     const n = lettere.length - salvato.trovate.length;
     if (n) riga(n === 1 ? "Una è ancora nascosta sulla torre" : `${n} sono ancora nascoste sulla torre`);
     mostra(".raccolta");
@@ -1561,7 +1604,7 @@ function avvia(root, messaggi, { prova = "", memoria = true, rileggi } = {}) {
     }
     salvato.fuochi = true;
     salva();
-    leggi({ titolo: "Per Anna", testo: (testo || "").trim() || "Buon anno, Anna 💕", lunga: true, piede: "La letterina del 31" }, allaFine);
+    leggi({ titolo: "Per Anna", testo: (testo || "").trim() || "Buon anno, Anna 💕", cuore: "capodanno", lunga: true, piede: "La letterina del 31" }, allaFine);
   }
   $(".ultima").addEventListener("click", () => {
     if (leggendo) return;

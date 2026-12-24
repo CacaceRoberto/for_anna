@@ -133,6 +133,17 @@
 .parigi .lunga .testo p:only-child { text-align: center }
 .parigi .foglio small { display: block; margin-bottom: 18px; font-size: 14px; color: #7a4a46 }
 
+/* ---- Cuore ---- */
+.parigi .azioni { display: flex; justify-content: center; align-items: center; gap: 12px }
+.parigi .cuore { display: grid; place-items: center; width: 50px; height: 50px; padding: 0; border: 0; border-radius: 50%; background: #fffaf0; box-shadow: inset 0 0 0 1.5px #b01c3e73 }
+.parigi .cuore path { fill: transparent; stroke: #b01c3e; stroke-width: 2.2; stroke-linejoin: round; transition: fill .2s }
+.parigi .cuore:hover { background: #ffeceb }
+.parigi .cuore[aria-pressed=true] { background: #ffdfe2; box-shadow: inset 0 0 0 1.5px #b01c3e }
+.parigi .cuore[aria-pressed=true] path { fill: #d02c50 }
+.parigi .cuore[aria-pressed=true] svg { animation: parigi-cuore .55s }
+@keyframes parigi-cuore { 35% { transform: scale(1.45) } 65% { transform: scale(.9) } }
+.parigi .nota { margin-top: 12px; font: 400 14px/1.35 Outfit, sans-serif; color: #7a4a46 }
+
 /* ---- Raccolta ---- */
 .parigi .raccolta { position: absolute; inset: 0; display: grid; place-items: center; background: #0a0820b8; -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); animation: parigi-buio .3s both }
 .parigi .cassetto { width: min(90cqw, 480px); max-height: 82cqh; display: flex; flex-direction: column; padding: 26px 22px 22px; color: #47252b; background: #fff3da; border-radius: 5px; box-shadow: 0 20px 70px #080219a6; text-align: center }
@@ -142,6 +153,9 @@
 .parigi .raccolta li > * { display: block; width: 100%; min-height: 48px; padding: 12px 6px; background: none; border: 0; color: inherit; text-align: left; font: italic 600 20px/1.25 var(--lettera) }
 .parigi .raccolta li > button:hover { background: #f8e0b4 }
 .parigi .raccolta li > span { font-family: Outfit, sans-serif; font-style: normal; font-weight: 400; font-size: 16px; color: #7a4a46; text-align: center; padding-top: 16px }
+
+.parigi .raccolta .amata { padding-right: 34px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23d02c50' d='M16 27.5C6.5 20 3.5 15.5 3.5 11A6.3 6.3 0 0 1 16 8.8 6.3 6.3 0 0 1 28.5 11C28.5 15.5 25.5 20 16 27.5z'/%3E%3C/svg%3E") right 6px center / 20px no-repeat }
+.parigi .raccolta li > button.amata:hover { background-color: #f8e0b4 }
 
 /* Pulsanti per la tastiera: si vedono solo quando ci si arriva con Tab. */
 .parigi .tastiera button { position: absolute; left: 50%; bottom: 130px; translate: -50% 0; opacity: 0; pointer-events: none; padding: 12px 18px; border: 0; border-radius: 999px; background: var(--crema); color: #4e1730 }

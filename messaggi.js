@@ -36,6 +36,11 @@ Buon Natale picci 💕🌹
     capodanno: `
 `,
 
+    // 💗 I CUORI: l'indirizzo del tuo Realtime Database di Firebase, fra i due apici.
+    // Esempio: 'https://nome-progetto-default-rtdb.europe-west1.firebasedatabase.app'
+    // Finché resta vuoto, i cuori sulle letterine non si vedono.
+    cuori: 'https://for-a-76789-default-rtdb.europe-west1.firebasedatabase.app',
+
     // 🎆 La scritta che compare alla fine dei fuochi.
     scritta: `Sei bella`,
 };
