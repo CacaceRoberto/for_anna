@@ -1188,7 +1188,16 @@ function creaBabbo(scena, fuochi) {
     conDono = false;
     return { x: p.x, y: p.y, scala: 0.92 * 0.74 / 2.16 / d * Math.tan(15 * PI3 / 180) / Math.tan(camera.fov * PI3 / 360) };
   }
-  return { vieni, vai, aggiorna, cedi, get fase() {
+  function scalda(fai) {
+    if (fase !== "via") return;
+    tutto.visible = true;
+    try {
+      fai();
+    } finally {
+      tutto.visible = false;
+    }
+  }
+  return { vieni, vai, aggiorna, cedi, scalda, get fase() {
     return fase;
   } };
 }
@@ -2165,6 +2174,19 @@ function creaPacco(renderer, calmo) {
       dentro.visible = false;
       return p;
     },
+    // Un disegno a tela nascosta: carica texture, ombre e geometrie prima che servano.
+    scalda(torre) {
+      if (fase !== "via") return;
+      camera.position.set(0, cam.y + cam.alto, cam.d);
+      camera.lookAt(0, cam.y, 0);
+      camera.updateMatrixWorld();
+      dentro.visible = true;
+      try {
+        disegna(torre);
+      } finally {
+        dentro.visible = false;
+      }
+    },
     get attivo() {
       return fase !== "via";
     },
@@ -2694,10 +2716,10 @@ function avvia(root, messaggi, { prova = "", memoria = true, rileggi, cuoriFinti
     modo("torre");
     fermoDa = ora;
   }, ascolta);
-  let apertaDa = performance.now();
+  let apertaDa = performance.now(), pronto = false;
   function orologio() {
     const n = conto("natale", NATALE), c = conto("capodanno", CAPODANNO);
-    const libera = !leggendo && !blocco && performance.now() - apertaDa > 2200;
+    const libera = pronto && !leggendo && !blocco && performance.now() - apertaDa > 2200;
     if (c && !salvato.fuochi && !spettacolo && libera) partonoFuochi();
     else if (n && CAPODANNO - adesso() > 9e4 && !natalePartito && !salvato.natale && libera) arrivaBabbo();
   }
@@ -2793,6 +2815,39 @@ function avvia(root, messaggi, { prova = "", memoria = true, rileggi, cuoriFinti
     passo(dt);
     mostraTutto(dt);
   }
+  const attesa = (ms) => new Promise((r) => setTimeout(r, ms));
+  // Tutto quello che bloccherebbe l'animazione si fa qui, prima di mostrare la torre:
+  // la torre, Babbo Natale e il pacco si compilano e si disegnano una volta a tela nascosta.
+  async function scalda() {
+    const basta = () => pronto || !vivo;
+    await attesa(30);
+    if (basta()) return;
+    passo(0);
+    renderer.compile(scena, camera);
+    babbo.scalda(() => renderer.compile(scena, camera));
+    await attesa(0);
+    if (basta()) return;
+    preparaPacco();
+    while (!renderer.info.programs.every((q) => q.isReady())) {
+      await attesa(16);
+      if (basta()) return;
+    }
+    for (const fai of [() => babbo.scalda(fotogramma), () => pacco?.scalda(fotogramma), fotogramma]) {
+      fai();
+      await attesa(0);
+      if (basta()) return;
+    }
+  }
+  function parti() {
+    if (pronto || !vivo) return;
+    pronto = true;
+    renderer.toneMapping = T5.NoToneMapping;
+    renderer.autoClear = true;
+    apertaDa = ultimo = performance.now();
+    canvas.style.transition = "opacity .7s";
+    canvas.style.opacity = "";
+    frame = requestAnimationFrame(disegna);
+  }
   let osserva;
   const battito = setInterval(orologio, 200);
   try {
@@ -2812,10 +2867,12 @@ function avvia(root, messaggi, { prova = "", memoria = true, rileggi, cuoriFinti
     osserva = new ResizeObserver(misura);
     osserva.observe(root);
     brilla(calmo ? 0 : 7);
-    ultimo = performance.now();
-    frame = requestAnimationFrame(disegna);
+    canvas.style.opacity = "0";
+    scalda().catch((errore) => console.warn("Preparazione:", errore)).then(parti);
+    setTimeout(parti, 8e3);
   } catch (errore) {
     console.warn("Torre 3D:", errore);
+    pronto = true;
     parigi = fuochi = babbo = null;
     root.classList.add("senza3d");
     avviso("Qui la torre in 3D non può comparire, ma le letterine sì", 0);
