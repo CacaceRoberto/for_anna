@@ -34,6 +34,21 @@ Buon Natale picci 💕🌹
     // 🥂 LA LETTERINA CHE COMPARE DOPO I FUOCHI DEL 31.
     // Hai tempo fino alla sera del 31 per scriverla. Se resta vuota, lei legge solo «Buon anno, Anna 💕».
     capodanno: `
+Ciao mia lunetta 💫💕,
+
+te l'avevo detto che le altre parole sarebbero arrivate.
+
+I fuochi durano un minuto e poi si spengono. Il sorriso che mi fai venire tu dura molto di più.
+
+Non so cosa porterà quest'anno, ma è lungo, e può succedere di tutto.
+
+Io intanto ti trovo indescrivibile. Hai un fascino tutto tuo, fuori e dentro. Beh, di carattere sei particolare... 😂 Scherzo dai, sei unica, e sei bella così come sei.
+
+Si vede che ti fidi poco degli uomini, e ti capisco, finora hai conosciuto ragazzini immaturi. Ma non siamo tutti così.
+
+Per me sei bella come Roma di notte, con tutte le luci accese. O come Napoli il 31 dicembre, quando i fuochi illuminano tutta la città.
+
+Buon anno picci 🙈💕
 `,
 
     // 💗 I CUORI: l'indirizzo del tuo Realtime Database di Firebase, fra i due apici.
