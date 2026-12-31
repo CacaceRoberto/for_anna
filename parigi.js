@@ -837,11 +837,11 @@ function creaFuochi(scena, camera, parigi) {
       blending: T2.AdditiveBlending,
       uniforms: { uT: { value: -1 }, uScala: uniforms.uScala, uForza: { value: 1 } },
       vertexShader: `attribute vec3 orig,colore,dat; uniform float uT,uScala,uForza; varying vec3 vC; varying float vA;
-                void main(){ float t=uT-dat.x; float e=t<0.?0.:1.-exp(-3.4*t);
+                void main(){ float t=uT-dat.x; if(t<0.){ gl_Position=vec4(2.,2.,2.,1.); gl_PointSize=0.; vA=0.; vC=colore; return; } float e=1.-exp(-3.4*t);
                     vec3 p=mix(orig,position,e); p.y-=.05*sin(uT*1.4+dat.y*30.); p.x+=.05*cos(uT*1.1+dat.y*50.);
                     vec4 mv=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*mv;
                     float brilla=.5+.3*sin(uT*(2.+3.*dat.y)+dat.y*60.); brilla+=1.3*pow(max(0.,sin(uT*1.3+dat.y*90.)),24.);
-                    vA=t<0.?0.:uForza*mix(1.2,brilla,smoothstep(.3,1.6,t)); vC=colore;
+                    vA=uForza*mix(1.2,brilla,smoothstep(.3,1.6,t)); vC=colore;
                     gl_PointSize=dat.z*uScala/-mv.z; }`,
       fragmentShader: PUNTO.replace("cuore*.32", "cuore*.26")
     }));
@@ -2209,6 +2209,12 @@ var dadi = (seme) => () => {
   return seme / 2147483647;
 };
 var punto = (x, y, r, c, o = 1) => `<circle cx="${n(x)}" cy="${n(y)}" r="${r}" fill="${c}" opacity="${n(o)}"/>`;
+function immagine(svg, w, h, alt = "") {
+  const e = new Image(w, h);
+  e.alt = alt;
+  e.src = "data:image/svg+xml," + encodeURIComponent(svg.replace("<svg ", `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" `));
+  return e;
+}
 function fuoco(x, y, R, c1, c2, ritardo, raggi = 22) {
   let s = "";
   for (const [k, col, w] of [[1, c1, 2.1], [0.58, c2, 1.7]]) {
@@ -2219,7 +2225,12 @@ function fuoco(x, y, R, c1, c2, ritardo, raggi = 22) {
       s += `<path d="M${n(x + cos5(a) * l * 0.16)} ${n(y + sin5(a) * l * 0.16)}Q${n(x + cos5(a) * l * 0.75)} ${n(y + sin5(a) * l * 0.72)} ${n(px)} ${n(py)}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" fill="none" opacity=".85"/>${punto(px, py, w * 1.15, "#fff6dc")}`;
     }
   }
-  return `<g class="scoppio" style="transform-origin:${x}px ${y}px;animation-delay:${ritardo}s"><circle cx="${x}" cy="${y}" r="${R * 1.25}" fill="url(#nl-alone)" opacity=".42"/>${s}<circle cx="${x}" cy="${y}" r="${n(R * 0.07)}" fill="#fff6dc"/></g>`;
+  // Ogni fuoco è un'immagine a sé: così si anima senza ridisegnare il panorama.
+  const B = Math.ceil(R * 1.25) + 4;
+  const e = immagine(`<svg viewBox="${x - B} ${y - B} ${2 * B} ${2 * B}"><defs><radialGradient id="nl-alone"><stop offset="0" stop-color="#ffdca0" stop-opacity=".75"/><stop offset=".45" stop-color="#ff9a8a" stop-opacity=".22"/><stop offset="1" stop-color="#ff8aa8" stop-opacity="0"/></radialGradient></defs><circle cx="${x}" cy="${y}" r="${R * 1.25}" fill="url(#nl-alone)" opacity=".42"/>${s}<circle cx="${x}" cy="${y}" r="${n(R * 0.07)}" fill="#fff6dc"/></svg>`, 2 * B, 2 * B);
+  e.className = "scoppio";
+  e.style.cssText = `left:${(x - B) / 6.4}%;top:${(y - B) / 3.06}%;width:${2 * B / 6.4}%;animation-delay:${ritardo}s`;
+  return e;
 }
 function pino(x, y, h, c) {
   const w = h * 0.62;
@@ -2247,18 +2258,18 @@ function napoli() {
     riflessi += `<path d="M${n(x)} ${n(y)}h${n(w)}" stroke="${["#ffcf82", "#ff9db4", "#ffe9c4", "#c9a6ff"][i % 4]}" stroke-width="1.5" stroke-linecap="round" opacity="${n(0.2 + d() * 0.45)}"/>`;
   }
   const ovo = `<path d="M282 236V214h9v-8h20v-10h34v7h22v-6h26v11h13v28z" fill="#5b3a58"/><path d="M282 214h9v-8h20v-10h34v7h22v-6h26v11h13" stroke="#ffcb86" stroke-width="1.2" fill="none" opacity=".8"/>` + [298, 318, 330, 352, 374, 388].map((x, i) => `<rect x="${x}" y="${[219, 210, 221, 213, 208, 220][i]}" width="3" height="5" rx="1.500" fill="#ffdc9a"/>`).join("").replace(/1\.500/g, "1.5");
-  return `<svg viewBox="0 0 640 306" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Napoli di notte, con il Vesuvio e i fuochi d'artificio sul golfo">
+  const fuochi = [fuoco(330, 78, 62, "#ffcf72", "#ff7f9f", 0, 26), fuoco(500, 62, 44, "#ff8fab", "#ffe3ad", 0.9, 20), fuoco(196, 60, 40, "#cfaaff", "#ffd98f", 1.7, 18), fuoco(590, 122, 28, "#ffd98f", "#ff9d72", 2.5, 16), fuoco(414, 134, 24, "#ffeccb", "#ff86a4", 3.1, 14)];
+  return [immagine(`<svg viewBox="0 0 640 306">
         <defs><linearGradient id="nl-cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0f33"/><stop offset=".5" stop-color="#2b2060"/><stop offset=".82" stop-color="#7d3a6c"/><stop offset="1" stop-color="#d9786a"/></linearGradient>
         <linearGradient id="nl-mare" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a3163"/><stop offset="1" stop-color="#141440"/></linearGradient>
         <linearGradient id="nl-monte" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d2460"/><stop offset="1" stop-color="#4d2d63"/></linearGradient>
-        <radialGradient id="nl-alone"><stop offset="0" stop-color="#ffdca0" stop-opacity=".75"/><stop offset=".45" stop-color="#ff9a8a" stop-opacity=".22"/><stop offset="1" stop-color="#ff8aa8" stop-opacity="0"/></radialGradient></defs>
+        </defs>
         <rect width="640" height="${mare}" fill="url(#nl-cielo)"/>${stelle}
-        ${fuoco(330, 78, 62, "#ffcf72", "#ff7f9f", 0, 26)}${fuoco(500, 62, 44, "#ff8fab", "#ffe3ad", 0.9, 20)}${fuoco(196, 60, 40, "#cfaaff", "#ffd98f", 1.7, 18)}${fuoco(590, 122, 28, "#ffd98f", "#ff9d72", 2.5, 16)}${fuoco(414, 134, 24, "#ffeccb", "#ff86a4", 3.1, 14)}
         <path d="M196 ${mare}C300 226 352 196 392 170C404 162 414 160 424 164C434 168 440 166 447 158C458 145 468 137 478 136L496 137C508 142 520 160 540 176C574 202 606 214 640 220V${mare}Z" fill="url(#nl-monte)"/>
         <path d="M392 170C404 162 414 160 424 164C434 168 440 166 447 158C458 145 468 137 478 136L496 137C508 142 520 160 540 176" stroke="#e08a86" stroke-width="1.4" fill="none" opacity=".6"/>
         ${luci}<rect y="${mare}" width="640" height="80" fill="url(#nl-mare)"/>${riflessi}${palazzi}${ovo}
         <path d="M-5 310V252C50 240 120 262 176 278C214 288 236 300 250 310Z" fill="#0d0c2c"/>${pino(62, 262, 150, "#0d0c2c")}${pino(128, 272, 84, "#0d0c2c")}
-    </svg>`.replace(/2\.500/g, "2.5");
+    </svg>`.replace(/2\.500/g, "2.5"), 640, 306, "Napoli di notte, con il Vesuvio e i fuochi d'artificio sul golfo"), ...fuochi];
 }
 function roma() {
   const d = dadi(41), fiume = 188;
@@ -2309,7 +2320,7 @@ function roma() {
     lampioni += `<path d="M${x} ${y0}v-13" stroke="#3a2650" stroke-width="1.8"/><circle cx="${x}" cy="${y0 - 15}" r="9" fill="url(#rm-lume)"/>${punto(x, y0 - 15, 2.2, "#fff3cf")}`;
   }
   for (let i = 0; i < 13; i++) for (let k = 0; k < 7; k++) riflessi += `<path d="M${n(1 + i * 53 - 5 + 5 * sin5(k * 2 + i))} ${n(y1 + 7 + k * 5)}h${n(10 - k * 0.7)}" stroke="#ffcf82" stroke-width="1.8" stroke-linecap="round" opacity="${n(0.75 - k * 0.09)}"/>`;
-  return `<svg viewBox="0 0 640 250" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Roma di notte, con San Pietro e il Colosseo illuminati">
+  return [immagine(`<svg viewBox="0 0 640 250">
         <defs><linearGradient id="rm-cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10123c"/><stop offset=".6" stop-color="#43286a"/><stop offset="1" stop-color="#c26a68"/></linearGradient>
         <linearGradient id="rm-pietra" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5735f"/><stop offset="1" stop-color="#c98c62"/></linearGradient>
         <radialGradient id="rm-lume"><stop offset="0" stop-color="#ffe0a0" stop-opacity=".9"/><stop offset="1" stop-color="#ffb870" stop-opacity="0"/></radialGradient>
@@ -2320,7 +2331,7 @@ function roma() {
         ${case_}${pietro}<path d="${profilo2}" fill="url(#rm-pietra)"/>${cornici}${archi}
         ${pino(336, 186, 58, "#1d1743")}${pino(372, 186, 44, "#1d1743")}${pino(50, 186, 52, "#1d1743")}${pino(618, 186, 48, "#1d1743")}
         ${ponte}${lampioni}<rect y="${y1}" width="640" height="40" fill="#1c1746"/>${riflessi}
-    </svg>`.replace(/2\.500/g, "2.5");
+    </svg>`.replace(/2\.500/g, "2.5"), 640, 250, "Roma di notte, con San Pietro e il Colosseo illuminati")];
 }
 var divisorio = `<svg viewBox="0 0 220 26" width="220" height="26" aria-hidden="true"><path d="M4 13H78M142 13H216" stroke="#c9924f" stroke-width="1.2"/><path d="M114 3.500a10 10 0 1 0 5 15.500a8.2 8.2 0 0 1-5-15.500z" fill="#c9924f"/><path d="M90 8l1.500 3.500 3.500 1.500-3.500 1.500L90 18l-1.500-3.500L85 13l3.500-1.500zM131 8l1.500 3.500 3.500 1.500-3.500 1.500L131 18l-1.500-3.500L126 13l3.500-1.500z" fill="#c9924f"/></svg>`.replace(/(\d)\.500/g, "$1.5").replace(/8\.200/g, "8.2");
 
@@ -2510,7 +2521,34 @@ function avvia(root, messaggi, { prova = "", memoria = true, rileggi, cuoriFinti
     $(".lettura").classList.toggle("festa", festa);
     for (const [dove, disegno2] of [[".testata", napoli], [".fregio", () => divisorio], [".veduta", roma]]) {
       const e = mostra(dove, festa);
-      if (festa && !e.firstChild) e.innerHTML = disegno2();
+      if (festa && !e.firstChild) riempi(e, disegno2());
+    }
+  }
+  const riempi = (e, disegno2) => typeof disegno2 === "string" ? e.innerHTML = disegno2 : e.replaceChildren(...disegno2);
+  // La busta e la lettera si disegnano una volta, quasi trasparenti, mentre la torre si prepara:
+  // altrimenti caratteri, ombre e disegni si caricano tutti nell'istante in cui compaiono.
+  async function scaldaFogli() {
+    for (const [dove, disegno2] of [[".testata", napoli], [".veduta", roma]]) if (!$(dove).firstChild) riempi($(dove), disegno2());
+    const copie = [".ultima", ".lettura"].map((s) => {
+      const c = $(s).cloneNode(true);
+      c.querySelector("form")?.remove();
+      c.querySelectorAll("[hidden]").forEach((e) => e.hidden = false);
+      c.classList.add("scalda");
+      c.inert = true;
+      c.setAttribute("aria-hidden", "true");
+      return c;
+    });
+    copie[1].classList.add("festa", "lunga");
+    copie[1].querySelector(".testo").innerHTML = "<p>Buon anno 💫💕</p><p>àèìòù, <q>«così»</q> 😂</p><p>Buon anno 🙈💕</p>";
+    root.append(...copie);
+    copie.forEach((c) => c.hidden = false);
+    try {
+      await Promise.race([attesa(2500), Promise.all([...copie[1].querySelectorAll("img")].map((e) => e.decode()).concat(document.fonts.ready))]);
+      for (let i = 0; i < 6; i++) await Promise.race([attesa(100), new Promise(requestAnimationFrame)]);
+      await attesa(350);
+    } catch {
+    } finally {
+      copie.forEach((c) => c.remove());
     }
   }
   function leggi({ titolo, testo, piede = "", lunga = false, cuore = null, festa = false }, allaFine) {
@@ -2897,6 +2935,7 @@ function avvia(root, messaggi, { prova = "", memoria = true, rileggi, cuoriFinti
     cifre($(".fine .cifre"), `${Math.floor(DURATA / 60)}:${due(DURATA % 60)}`);
     if (!parigi) return;
     Object.assign(meta, { el: -0.1, d: D0, y: 15.3 });
+    Object.assign(ritmo, { tempi: [], somma: 0, salta: 500, prima: 0, basta: false });
     fuochi.togliScritta();
     fuochi.scrivi(DURATA);
     fuochi.preparaScritta(messaggi.scritta || "Sei bella");
@@ -2963,19 +3002,50 @@ function avvia(root, messaggi, { prova = "", memoria = true, rileggi, cuoriFinti
       fineFuochi();
     }
   }
-  function misura() {
-    largo = root.clientWidth;
-    alto = root.clientHeight;
-    if (!largo || !alto || !renderer) return;
-    const dpr = min5(devicePixelRatio || 1, 2, Math.sqrt(26e5 / (largo * alto)));
+  // Se il telefono non sta dietro all'animazione si abbassa la risoluzione della torre;
+  // se abbassarla non serve (per esempio nel risparmio energetico) si torna com'era.
+  let qualita = 1, ridisegna = false;
+  const ritmo = { tempi: [], somma: 0, salta: 500, prima: 0, basta: false };
+  function risoluzione() {
+    const pieno = min5(devicePixelRatio || 1, 2, Math.sqrt(26e5 / (largo * alto)));
+    const dpr = max5(min5(pieno, 0.75), pieno * qualita);
     renderer.setPixelRatio(dpr);
-    renderer.setSize(largo, alto, false);
-    camera.aspect = largo / alto;
-    camera.updateProjectionMatrix();
     const s = alto * dpr / (2 * Math.tan(camera.fov * PI6 / 360));
     parigi.scala(s);
     fuochi.scala(s);
     misuraPacco();
+    ridisegna = true;
+  }
+  function sorveglia(ms) {
+    const r = ritmo;
+    if (r.basta || ms > 1e3) return;
+    if (r.salta > 0) return void (r.salta -= ms);
+    r.tempi.push(ms);
+    r.somma += ms;
+    if (r.somma < 900 || r.tempi.length < 4) return;
+    // Quasi la mediana: un singolo scatto non deve bastare per abbassare la qualità.
+    const media = r.tempi.sort((a, b) => a - b)[Math.floor(r.tempi.length * 0.6)];
+    Object.assign(r, { tempi: [], somma: 0 });
+    if (r.prima && media > r.prima * 0.9) {
+      qualita = min5(1, qualita / 0.7);
+      r.basta = true;
+      return risoluzione();
+    }
+    r.prima = 0;
+    if (media < 21 || qualita < 0.5) return;
+    r.prima = media;
+    r.salta = 250;
+    qualita *= 0.7;
+    risoluzione();
+  }
+  function misura() {
+    largo = root.clientWidth;
+    alto = root.clientHeight;
+    if (!largo || !alto || !renderer) return;
+    renderer.setSize(largo, alto, false);
+    camera.aspect = largo / alto;
+    camera.updateProjectionMatrix();
+    risoluzione();
     if (spettacolo) fuochi.preparaScritta(messaggi.scritta || "Sei bella");
   }
   function passo(dt) {
@@ -3030,8 +3100,16 @@ function avvia(root, messaggi, { prova = "", memoria = true, rileggi, cuoriFinti
   function disegna(t) {
     if (!vivo) return;
     frame = requestAnimationFrame(disegna);
-    const dt = min5(0.12, max5(0, (t - ultimo) / 1e3));
+    const ms = t - ultimo;
     ultimo = t;
+    // Sotto la lettera la torre è sfocata: resta ferma, così il foglio scorre liscio.
+    if ((leggendo || !$(".raccolta").hidden) && !ridisegna) {
+      ritmo.salta = max5(ritmo.salta, 100);
+      return;
+    }
+    const dt = min5(0.12, max5(0, ms / 1e3));
+    sorveglia(ms);
+    ridisegna = false;
     passo(dt);
     mostraTutto(dt);
   }
@@ -3086,7 +3164,8 @@ function avvia(root, messaggi, { prova = "", memoria = true, rileggi, cuoriFinti
     osserva.observe(root);
     brilla(calmo ? 0 : 7);
     canvas.style.opacity = "0";
-    scalda().catch((errore) => console.warn("Preparazione:", errore)).then(parti);
+    document.addEventListener("visibilitychange", () => ridisegna = true, ascolta);
+    Promise.all([scalda(), scaldaFogli()]).catch((errore) => console.warn("Preparazione:", errore)).then(parti);
     setTimeout(parti, 8e3);
   } catch (errore) {
     console.warn("Torre 3D:", errore);
