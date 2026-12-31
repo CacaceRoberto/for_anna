@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&amp;family=Great+Vibes&amp;family=Outfit:wght@400;500;600&amp;display=swap">
-    <link rel="stylesheet" href="parigi.css?v=3">
+    <link rel="stylesheet" href="parigi.css?v=6">
     <style>html, body { margin: 0; height: 100%; background: #09091c; overflow: hidden; overscroll-behavior: none } main { height: 100dvh !important }</style>
 </head>
 <body>
@@ -65,20 +65,34 @@
 <div class="lettura" role="dialog" aria-label="Lettera per Anna" hidden="hidden">
 <div class="busta" aria-hidden="true"><span class="retro"></span><span class="lembo"></span><span class="carta"></span><span class="tasca"></span><span class="sigillo"><svg viewBox="0 0 32 32" width="100%" height="100%"><path fill="currentColor" d="M16 28C6 20 3 15 3 10.5A6.5 6.5 0 0 1 16 8a6.5 6.5 0 0 1 13 2.5C29 15 26 20 16 28z"></path></svg></span></div>
 <article class="foglio" tabindex="-1">
+<div class="testata" hidden="hidden"></div>
 <h2>Per Anna</h2>
+<div class="fregio" hidden="hidden"></div>
 <div class="testo"></div>
+<div class="veduta" hidden="hidden"></div>
 <small></small>
 <div class="azioni">
 <button type="button" class="cuore" aria-label="Mi piace" aria-pressed="false" hidden="hidden"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M16 27.5C6.5 20 3.5 15.5 3.5 11A6.3 6.3 0 0 1 16 8.8 6.3 6.3 0 0 1 28.5 11C28.5 15.5 25.5 20 16 27.5z"></path></svg></button>
+<button type="button" class="rispondi" hidden="hidden">Rispondi</button>
 <button type="button" class="chiudi">Chiudi</button>
 </div>
 <p class="nota" hidden="hidden">Se ti piace picci, tocca il cuore che mi arriva lunetta 💕</p>
+<div class="scritti" hidden="hidden"></div>
+<form class="risposta" hidden="hidden">
+<label for="risposta-testo">Scrivi quello che vuoi, arriva solo a chi ti ha scritto</label>
+<textarea id="risposta-testo" maxlength="600" rows="5" enterkeyhint="enter"></textarea>
+<div class="azioni">
+<button type="button" class="annulla">Indietro</button>
+<button type="submit" class="invia">Invia</button>
+</div>
+</form>
+<p class="esito" role="status"></p>
 </article>
 </div>
 <nav class="tastiera" aria-label="Letterine sulla torre"></nav>
 </main>
 <script type="module">
-    import {avvia} from './parigi.js?v=4';
+    import {avvia} from './parigi.js?v=6';
     import messaggi from './messaggi.js';
     // Per provare le sorprese prima del tempo:
     //   parigi.html?prova=natale   Babbo Natale arriva dopo pochi secondi

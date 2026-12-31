@@ -38,18 +38,23 @@ Ciao mia lunetta 💫💕,
 
 te l'avevo detto che le altre parole sarebbero arrivate.
 
+Leopardi parlava alla luna e le diceva «or volge l'anno». Stanotte l'anno gira davvero, e la lunetta a cui scrivo io sei tu.
+
 I fuochi durano un minuto e poi si spengono. Il sorriso che mi fai venire tu dura molto di più.
 
-Non so cosa porterà quest'anno, ma è lungo, e può succedere di tutto.
+Non so cosa porterà quest'anno, ma è lungo, e può succedere di tutto. Dante attraversa tutto l'inferno e alla fine esce «a riveder le stelle». Ecco, il tuo anno te lo auguro così.
 
 Io intanto ti trovo indescrivibile. Hai un fascino tutto tuo, fuori e dentro. Beh, di carattere sei particolare... 😂 Scherzo dai, sei unica, e sei bella così come sei.
 
 Si vede che ti fidi poco degli uomini, e ti capisco, finora hai conosciuto ragazzini immaturi. Ma non siamo tutti così.
 
-Per me sei bella come Roma di notte, con tutte le luci accese. O come Napoli il 31 dicembre, quando i fuochi illuminano tutta la città.
+Per me sei bella come Roma di notte, con tutte le luci accese. O come Napoli il 31 dicembre, quando i fuochi illuminano tutta la città. Di Giacomo, che Napoli la conosceva bene, scriveva «quanno sponta la luna a Marechiare». Secondo me aveva in mente una come te.
 
 Buon anno picci 🙈💕
 `,
+
+    // ✍️ Il pulsante «Rispondi» sotto le lettere. Per accenderlo scrivi true, ma prima servono le regole nuove su Firebase.
+    risposte: false,
 
     // 💗 I CUORI: l'indirizzo del tuo Realtime Database di Firebase, fra i due apici.
     // Esempio: 'https://nome-progetto-default-rtdb.europe-west1.firebasedatabase.app'

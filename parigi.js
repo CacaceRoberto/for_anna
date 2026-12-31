@@ -41,8 +41,8 @@ function creaTorre() {
       const o = bordo(y), i = max(0, o - zampa(y));
       return [v(sx * o, y, sz * o), v(sx * i, y, sz * o), v(sx * i, y, sz * i), v(sx * o, y, sz * i)];
     };
-    for (const [da, a, n, colonne] of tratti) for (let k = 0; k < n; k++) {
-      const q2 = (j) => da + (a - da) * (1 - (1 - j / n) ** 1.18);
+    for (const [da, a, n2, colonne] of tratti) for (let k = 0; k < n2; k++) {
+      const q2 = (j) => da + (a - da) * (1 - (1 - j / n2) ** 1.18);
       const y0 = q2(k), y1 = q2(k + 1), giu = spigoli(y0), su2 = spigoli(y1);
       const s = 1 - y0 / 26;
       for (let f = 0; f < 4; f++) {
@@ -80,8 +80,8 @@ function creaTorre() {
       const y = 1.12 + R * sin(t);
       return p(R * cos(t), y, bordo(y) + 0.02);
     };
-    const n = 34, t0 = 0.1, passo = (PI - 2 * t0) / n;
-    for (let i = 0; i < n; i++) {
+    const n2 = 34, t0 = 0.1, passo = (PI - 2 * t0) / n2;
+    for (let i = 0; i < n2; i++) {
       const a = t0 + i * passo, b = a + passo;
       trave(arco(3.62, a), arco(3.62, b), 0.1, 1.25);
       trave(arco(3.22, a), arco(3.22, b), 0.1, 1.3);
@@ -194,8 +194,8 @@ function disegno(w, h, fn) {
   return t;
 }
 function lucine(lista, { additive = true, nebbia = 0 } = {}) {
-  const n = lista.length, geo = new T.BufferGeometry();
-  const pos = new Float32Array(n * 3), col = new Float32Array(n * 3), dati = new Float32Array(n * 3);
+  const n2 = lista.length, geo = new T.BufferGeometry();
+  const pos = new Float32Array(n2 * 3), col = new Float32Array(n2 * 3), dati = new Float32Array(n2 * 3);
   const c = new T.Color();
   lista.forEach(([p, colore, misura, fase = caso(), ritmo = 0], i) => {
     pos.set([p.x, p.y, p.z], i * 3);
@@ -419,8 +419,8 @@ function creaParigi(scena, quante) {
   const lampioni = new T.InstancedMesh(new T.CylinderGeometry(0.035, 0.06, 1.2, 6), new T.MeshBasicMaterial({ color: 2826568 }), pali.length);
   pali.forEach((p, i) => lampioni.setMatrixAt(i, m.makeTranslation(p.x, 0.6, p.z)));
   scena.add(lampioni);
-  for (const [w, y, n] of [[3.88, 5.95, 13], [2.24, 11.7, 8], [0.75, 28.15, 3]]) for (let f = 0; f < 4; f++) for (let i = 0; i < n; i++) {
-    const x = (i / n * 2 - 1) * w, r = f * PI / 2;
+  for (const [w, y, n2] of [[3.88, 5.95, 13], [2.24, 11.7, 8], [0.75, 28.15, 3]]) for (let f = 0; f < 4; f++) for (let i = 0; i < n2; i++) {
+    const x = (i / n2 * 2 - 1) * w, r = f * PI / 2;
     luci.push([v(x * cos(r) + w * sin(r), y, w * cos(r) - x * sin(r)), 16769184, 0.55, 0, 0]);
   }
   const lumi = lucine(luci);
@@ -443,10 +443,10 @@ function creaParigi(scena, quante) {
     }
   }));
   const case_ = [];
-  for (const [raggio, n, alto] of [[27.5, 40, 1], [36, 46, 1.35], [47, 52, 1.6], [60, 58, 2.1]]) for (let i = 0; i < n; i++) {
-    const a = i / n * 2 * PI + raggio * 0.013;
+  for (const [raggio, n2, alto] of [[27.5, 40, 1], [36, 46, 1.35], [47, 52, 1.6], [60, 58, 2.1]]) for (let i = 0; i < n2; i++) {
+    const a = i / n2 * 2 * PI + raggio * 0.013;
     if (raggio < 30 && abs(sin(2 * a)) < 0.14) continue;
-    case_.push({ a, r: raggio + caso(1.2), w: raggio * 2 * PI / n * caso(0.98, 0.84), h: caso(2.5, 1.8) * alto, tipo: i % 3 });
+    case_.push({ a, r: raggio + caso(1.2), w: raggio * 2 * PI / n2 * caso(0.98, 0.84), h: caso(2.5, 1.8) * alto, tipo: i % 3 });
   }
   const tetti = new T.InstancedMesh(new T.CylinderGeometry(0.56, 0.7071, 1, 4, 1).rotateY(PI / 4), new T.MeshLambertMaterial({ color: 7173037, flatShading: true }), case_.length);
   const muri = facciate.map((map, t) => new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial({ map }), case_.filter((c) => c.tipo === t).length));
@@ -604,7 +604,7 @@ function creaFuochi(scena, camera, parigi) {
   const buf = new T2.InterleavedBuffer(dati, PASSO);
   buf.setUsage(T2.DynamicDrawUsage);
   const geo = new T2.BufferGeometry();
-  const attr = (nome, n, o) => geo.setAttribute(nome, new T2.InterleavedBufferAttribute(buf, n, o));
+  const attr = (nome, n2, o) => geo.setAttribute(nome, new T2.InterleavedBufferAttribute(buf, n2, o));
   attr("position", 3, 0);
   attr("vel", 3, 3);
   attr("colore", 3, 6);
@@ -689,13 +689,13 @@ function creaFuochi(scena, camera, parigi) {
     const c2 = pesca(TINTE), scia = grande > 0.8 ? 6 : 4;
     lampi.push([quando, c, tipo === "salice" ? 0.5 : 0.75 * grande]);
     metti(p, v2(0, 0, 0), COLORI.avorio, quando, 0.28, 7 * grande, 1, 0, 0, 1);
-    const n = { sfera: 120, doppia: 140, salice: 90, anello: 72, palma: 18 }[tipo];
-    for (let i = 0; i < n; i++) {
-      const y = 1 - 2 * (i + 0.5) / n, a = i * 2.39996, k = sqrt(1 - y * y);
+    const n2 = { sfera: 120, doppia: 140, salice: 90, anello: 72, palma: 18 }[tipo];
+    for (let i = 0; i < n2; i++) {
+      const y = 1 - 2 * (i + 0.5) / n2, a = i * 2.39996, k = sqrt(1 - y * y);
       let d = v2(k * cos2(a), y, k * sin2(a));
       if (tipo === "anello") {
         const [r, u] = assi();
-        d = r.multiplyScalar(cos2(i / n * 2 * PI2)).add(u.multiplyScalar(sin2(i / n * 2 * PI2) * 0.82));
+        d = r.multiplyScalar(cos2(i / n2 * 2 * PI2)).add(u.multiplyScalar(sin2(i / n2 * 2 * PI2) * 0.82));
       }
       if (tipo === "palma") d.set(cos2(i * 2.4), caso(1, 0.35), sin2(i * 2.4)).normalize();
       const dentro = tipo === "doppia" && i % 5 < 2;
@@ -706,11 +706,11 @@ function creaFuochi(scena, camera, parigi) {
     }
   }
   function cuore(p, quando, grande = 1, c = COLORI.rosso) {
-    const [r, u] = assi(), n = 88, freno = 2.5;
+    const [r, u] = assi(), n2 = 88, freno = 2.5;
     lampi.push([quando, c, 1]);
     metti(p, v2(0, 0, 0), COLORI.avorio, quando, 0.3, 8 * grande, 1, 0, 0, 1);
     for (const [k, tinta, m] of [[1, c, 0.92], [0.7, COLORI.rosa, 0.7], [0.4, COLORI.avorio, 0.55]]) {
-      const quanti = Math.round(n * k);
+      const quanti = Math.round(n2 * k);
       for (let i = 0; i < quanti; i++) {
         const [x, y] = curva(i / quanti * 2 * PI2), f = 4.6 * grande * k * freno;
         const vel = r.clone().multiplyScalar(x * f).add(u.clone().multiplyScalar(y * f));
@@ -811,7 +811,7 @@ function creaFuochi(scena, camera, parigi) {
       }
     }
     if (!punti.length) return;
-    const n = punti.length, copie = 3, D = 46, h = Math.tan(camera.fov * PI2 / 360) * D;
+    const n2 = punti.length, copie = 3, D = 46, h = Math.tan(camera.fov * PI2 / 360) * D;
     const scala = min2(2 * h * camera.aspect * 0.84 / (x1 - x0), 2 * h * (stretto ? 0.46 : 0.5) / (y1 - y0));
     const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, alto = h * (stretto ? 0.22 : 0.2);
     const pos = [], orig = [], col = [], dat = [];
@@ -848,7 +848,7 @@ function creaFuochi(scena, camera, parigi) {
     scritta.frustumCulled = false;
     scritta.renderOrder = 9;
     scritta.position.z = -D;
-    scritta.userData = { n, partita: false };
+    scritta.userData = { n: n2, partita: false };
     camera.add(scritta);
   }
   function mostraScritta(t) {
@@ -881,12 +881,12 @@ function creaFuochi(scena, camera, parigi) {
       l.b = min2(1, l.b + c[2] * f);
     }
     if (sporco) {
-      const [da, n] = sporco;
-      if (n >= N) buf.addUpdateRange(0, N * PASSO);
-      else if (da + n <= N) buf.addUpdateRange(da * PASSO, n * PASSO);
+      const [da, n2] = sporco;
+      if (n2 >= N) buf.addUpdateRange(0, N * PASSO);
+      else if (da + n2 <= N) buf.addUpdateRange(da * PASSO, n2 * PASSO);
       else {
         buf.addUpdateRange(da * PASSO, (N - da) * PASSO);
-        buf.addUpdateRange(0, (da + n - N) * PASSO);
+        buf.addUpdateRange(0, (da + n2 - N) * PASSO);
       }
       buf.needsUpdate = true;
       sporco = null;
@@ -1223,13 +1223,13 @@ function striscia(col, righe) {
   }
   g.setAttribute("position", new T4.BufferAttribute(pos, 3));
   g.setIndex(idx);
-  g.userData.posa = (punto) => {
-    let n = 0;
+  g.userData.posa = (punto2) => {
+    let n2 = 0;
     for (let j = 0; j <= righe; j++) for (let i = 0; i <= col; i++) {
-      const p = punto(2 * i / col - 1, j / righe);
-      pos[n++] = p[0];
-      pos[n++] = p[1];
-      pos[n++] = p[2];
+      const p = punto2(2 * i / col - 1, j / righe);
+      pos[n2++] = p[0];
+      pos[n2++] = p[1];
+      pos[n2++] = p[2];
     }
     g.attributes.position.needsUpdate = true;
     g.computeVertexNormals();
@@ -1536,11 +1536,11 @@ function creaPacco(renderer, calmo) {
     const passi = 600, lung = [0];
     for (let k = 1; k <= passi; k++) lung.push(lung[k - 1] + curvaCuore(PI4 + k / passi * 2 * PI4).distanceTo(curvaCuore(PI4 + (k - 1) / passi * 2 * PI4)));
     const NR = 18;
-    for (let n = 0, k = 0; n < NR; n++) {
-      const meta = (n + 0.5) / NR * lung[passi];
+    for (let n2 = 0, k = 0; n2 < NR; n2++) {
+      const meta = (n2 + 0.5) / NR * lung[passi];
       while (lung[k] < meta) k++;
       const a = PI4 + k / passi * 2 * PI4;
-      ROSE.push([a, a < 2 * PI4 ? PI4 : 3 * PI4, 0.345 + 0.03 * sin4(n * 5)]);
+      ROSE.push([a, a < 2 * PI4 ? PI4 : 3 * PI4, 0.345 + 0.03 * sin4(n2 * 5)]);
     }
   }
   const PET = 27;
@@ -1571,7 +1571,7 @@ function creaPacco(renderer, calmo) {
     rametti.push([p.add(v4(d * cos4(k), d * sin4(k), 0.06 + 0.07 * sin4(k * 2))), 0.026 + 0.011 * sin4(i * 3), 1.2 + abs2(sin4(g * 4)) * 0.6]);
   }
   function sboccia(t2) {
-    let n = 0;
+    let n2 = 0;
     const m = new T4.Matrix4();
     for (const { a, da, q, s, foglie, ritardo } of rose) {
       const sale = morbido2(tratto(t2, ritardo, 1.5)), pos = curvaCuore(da + (a - da) * sale), g = s * morbido2(tratto(t2, ritardo, 0.8));
@@ -1583,7 +1583,7 @@ function creaPacco(renderer, calmo) {
         o3.position.set(0, 0, 0.45 * (1 - f));
         o3.scale.set(r, r * (1.04 + 0.09 * sin4(j)), 1 - 0.19 * f);
         o3.updateMatrix();
-        petali.setMatrixAt(n++, o3.matrix.premultiply(m));
+        petali.setMatrixAt(n2++, o3.matrix.premultiply(m));
       }
       for (const [f, k] of foglie) f.scale.setScalar(max4(1e-4, k * morbido2(tratto(t2, ritardo + 1.3, 0.8))));
     }
@@ -1899,7 +1899,7 @@ function creaPacco(renderer, calmo) {
     raggioV.setFromCamera(ndc, camera);
     const c = raggioV.intersectObject(sagoma)[0];
     if (!c) return false;
-    const n = c.face.normal, f = facce[n.z > 0.5 ? 0 : n.x > 0.5 ? 1 : n.z < -0.5 ? 2 : n.x < -0.5 ? 3 : 4];
+    const n2 = c.face.normal, f = facce[n2.z > 0.5 ? 0 : n2.x > 0.5 ? 1 : n2.z < -0.5 ? 2 : n2.x < -0.5 ? 3 : 4];
     const q = f.gruppo.worldToLocal(c.point.clone());
     let chi = 0, m = 99;
     f.semi.forEach((s, i) => {
@@ -1963,7 +1963,7 @@ function creaPacco(renderer, calmo) {
     const f = calmo ? 3 : 1;
     sfoca += (sfocaMeta - sfoca) * (1 - exp3(-dt * 3.2));
     const kc = 1 - exp3(-dt * 2.4);
-    for (const n in cam) cam[n] += (camMeta[n] - cam[n]) * kc;
+    for (const n2 in cam) cam[n2] += (camMeta[n2] - cam[n2]) * kc;
     camera.position.set(0, cam.y + cam.alto, cam.d);
     camera.lookAt(0, cam.y, 0);
     camera.updateMatrixWorld();
@@ -2079,7 +2079,7 @@ function creaPacco(renderer, calmo) {
       ciondolo.rotation.set(-(PI4 / 2 - PENDE) * (1 - sale), sale * (0.4 * sin4(ora * 0.75) + giroCiondolo), 0);
       goccia.rotation.z = 0.16 * sin4(ora * 2.1) * sale;
       lampi.forEach((l, i) => {
-        const q = (ora * 0.42 + i * 0.618) % 1, n = floor(ora * 0.42 + i * 0.618), a = 1.35 + (n * 0.37 + i * 0.29) % 1 * (2 * PI4 - 2.7);
+        const q = (ora * 0.42 + i * 0.618) % 1, n2 = floor(ora * 0.42 + i * 0.618), a = 1.35 + (n2 * 0.37 + i * 0.29) % 1 * (2 * PI4 - 2.7);
         if (i === 0) l.position.set(goccia.position.x, goccia.position.y - 0.17, 0.06);
         else {
           l.position.set(cos4(a) * RL, sin4(a) * RL, 0.08).applyAxisAngle(v4(0, 0, 1), luna.rotation.z).add(luna.position);
@@ -2119,7 +2119,7 @@ function creaPacco(renderer, calmo) {
       const k = max4(0, sp.vita[i] / sp.dura[i]);
       sp.dim[i] = sp.m[i] * 2 * k ** 0.7 * (0.7 + 0.3 * sin4(ora * 30 + i));
     }
-    for (const n of ["position", "colore", "dim"]) gS.attributes[n].needsUpdate = true;
+    for (const n2 of ["position", "colore", "dim"]) gS.attributes[n2].needsUpdate = true;
   }
   function disegna(torre) {
     const [L, A] = [renderer.domElement.width, renderer.domElement.height];
@@ -2201,17 +2201,140 @@ function creaPacco(renderer, calmo) {
   };
 }
 
+// src/veste.js
+var { sin: sin5, cos: cos5, PI: PI5, round, abs: abs3 } = Math;
+var n = (x) => round(x * 10) / 10;
+var dadi = (seme) => () => {
+  seme = seme * 16807 % 2147483647;
+  return seme / 2147483647;
+};
+var punto = (x, y, r, c, o = 1) => `<circle cx="${n(x)}" cy="${n(y)}" r="${r}" fill="${c}" opacity="${n(o)}"/>`;
+function fuoco(x, y, R, c1, c2, ritardo, raggi = 22) {
+  let s = "";
+  for (const [k, col, w] of [[1, c1, 2.1], [0.58, c2, 1.7]]) {
+    const m = k === 1 ? raggi : round(raggi * 0.6);
+    for (let i = 0; i < m; i++) {
+      const a = i / m * 2 * PI5 + k, l = R * k * (0.9 + 0.1 * sin5(i * 5)), giu = 0.1 * R * k;
+      const px = x + cos5(a) * l, py = y + sin5(a) * l + giu;
+      s += `<path d="M${n(x + cos5(a) * l * 0.16)} ${n(y + sin5(a) * l * 0.16)}Q${n(x + cos5(a) * l * 0.75)} ${n(y + sin5(a) * l * 0.72)} ${n(px)} ${n(py)}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" fill="none" opacity=".85"/>${punto(px, py, w * 1.15, "#fff6dc")}`;
+    }
+  }
+  return `<g class="scoppio" style="transform-origin:${x}px ${y}px;animation-delay:${ritardo}s"><circle cx="${x}" cy="${y}" r="${R * 1.25}" fill="url(#nl-alone)" opacity=".42"/>${s}<circle cx="${x}" cy="${y}" r="${n(R * 0.07)}" fill="#fff6dc"/></g>`;
+}
+function pino(x, y, h, c) {
+  const w = h * 0.62;
+  return `<path d="M${x} ${y}C${x + h * 0.05} ${y - h * 0.4} ${x - h * 0.03} ${y - h * 0.6} ${x + h * 0.02} ${y - h * 0.8}" stroke="${c}" stroke-width="${h * 0.045}" fill="none"/>
+        <path d="M${x} ${y - h * 0.55}L${x - w * 0.5} ${y - h * 0.8}M${x} ${y - h * 0.55}L${x + w * 0.5} ${y - h * 0.8}" stroke="${c}" stroke-width="${h * 0.025}"/>
+        <path d="M${x - w} ${y - h * 0.76}C${x - w * 1.12} ${y - h * 0.93} ${x - w * 0.6} ${y - h * 0.99} ${x - w * 0.42} ${y - h * 0.98}C${x - w * 0.2} ${y - h * 1.1} ${x + w * 0.25} ${y - h * 1.09} ${x + w * 0.42} ${y - h * 0.98}C${x + w * 0.75} ${y - h} ${x + w * 1.1} ${y - h * 0.9} ${x + w} ${y - h * 0.76}C${x + w * 0.6} ${y - h * 0.7} ${x - w * 0.6} ${y - h * 0.7} ${x - w} ${y - h * 0.76}Z" fill="${c}"/>`;
+}
+function napoli() {
+  const d = dadi(77), mare = 232;
+  let stelle = "", luci = "", riflessi = "", palazzi = "";
+  for (let i = 0; i < 46; i++) stelle += punto(d() * 640, d() * 150, 0.7 + d() * 0.8, "#fff4db", 0.35 + d() * 0.6);
+  for (let i = 0; i < 210; i++) {
+    const x = 214 + d() * 426, k = d() ** 2.1;
+    const alto = 34 * Math.exp(-(((x - 470) / 150) ** 2)) + 7;
+    luci += punto(x, mare - 3 - k * alto, 0.8 + d() * 0.8, d() < 0.75 ? "#ffd48a" : "#ffb27a", 0.5 + d() * 0.5);
+  }
+  for (let r = 0; r < 5; r++) for (let x = -10; x < 268 - r * 34; x += 0) {
+    const w = 15 + d() * 15, h = 24 + d() * 17, base = mare + 2 - r * 15 - (r ? 5 * sin5(x / 60) : 0);
+    const tinta = ["#2b2358", "#33285f", "#3b2c66", "#443069", "#4c346c"][r];
+    palazzi = `<rect x="${n(x)}" y="${n(base - h)}" width="${n(w)}" height="${n(h + 16)}" fill="${tinta}"/>` + [...Array(6)].map((_, i) => d() < 0.62 ? `<rect x="${n(x + 3 + i % 3 * (w - 5) / 3)}" y="${n(base - h + 5 + (i > 2 ? 10 : 0))}" width="2.4" height="4" fill="${d() < 0.7 ? "#ffd48a" : "#ffbd78"}"/>` : "").join("") + palazzi;
+    x += w + 1;
+  }
+  for (let i = 0; i < 64; i++) {
+    const y = mare + 6 + d() * 62, x = d() * 640, w = 8 + d() * 30;
+    riflessi += `<path d="M${n(x)} ${n(y)}h${n(w)}" stroke="${["#ffcf82", "#ff9db4", "#ffe9c4", "#c9a6ff"][i % 4]}" stroke-width="1.5" stroke-linecap="round" opacity="${n(0.2 + d() * 0.45)}"/>`;
+  }
+  const ovo = `<path d="M282 236V214h9v-8h20v-10h34v7h22v-6h26v11h13v28z" fill="#5b3a58"/><path d="M282 214h9v-8h20v-10h34v7h22v-6h26v11h13" stroke="#ffcb86" stroke-width="1.2" fill="none" opacity=".8"/>` + [298, 318, 330, 352, 374, 388].map((x, i) => `<rect x="${x}" y="${[219, 210, 221, 213, 208, 220][i]}" width="3" height="5" rx="1.500" fill="#ffdc9a"/>`).join("").replace(/1\.500/g, "1.5");
+  return `<svg viewBox="0 0 640 306" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Napoli di notte, con il Vesuvio e i fuochi d'artificio sul golfo">
+        <defs><linearGradient id="nl-cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0f33"/><stop offset=".5" stop-color="#2b2060"/><stop offset=".82" stop-color="#7d3a6c"/><stop offset="1" stop-color="#d9786a"/></linearGradient>
+        <linearGradient id="nl-mare" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a3163"/><stop offset="1" stop-color="#141440"/></linearGradient>
+        <linearGradient id="nl-monte" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d2460"/><stop offset="1" stop-color="#4d2d63"/></linearGradient>
+        <radialGradient id="nl-alone"><stop offset="0" stop-color="#ffdca0" stop-opacity=".75"/><stop offset=".45" stop-color="#ff9a8a" stop-opacity=".22"/><stop offset="1" stop-color="#ff8aa8" stop-opacity="0"/></radialGradient></defs>
+        <rect width="640" height="${mare}" fill="url(#nl-cielo)"/>${stelle}
+        ${fuoco(330, 78, 62, "#ffcf72", "#ff7f9f", 0, 26)}${fuoco(500, 62, 44, "#ff8fab", "#ffe3ad", 0.9, 20)}${fuoco(196, 60, 40, "#cfaaff", "#ffd98f", 1.7, 18)}${fuoco(590, 122, 28, "#ffd98f", "#ff9d72", 2.5, 16)}${fuoco(414, 134, 24, "#ffeccb", "#ff86a4", 3.1, 14)}
+        <path d="M196 ${mare}C300 226 352 196 392 170C404 162 414 160 424 164C434 168 440 166 447 158C458 145 468 137 478 136L496 137C508 142 520 160 540 176C574 202 606 214 640 220V${mare}Z" fill="url(#nl-monte)"/>
+        <path d="M392 170C404 162 414 160 424 164C434 168 440 166 447 158C458 145 468 137 478 136L496 137C508 142 520 160 540 176" stroke="#e08a86" stroke-width="1.4" fill="none" opacity=".6"/>
+        ${luci}<rect y="${mare}" width="640" height="80" fill="url(#nl-mare)"/>${riflessi}${palazzi}${ovo}
+        <path d="M-5 310V252C50 240 120 262 176 278C214 288 236 300 250 310Z" fill="#0d0c2c"/>${pino(62, 262, 150, "#0d0c2c")}${pino(128, 272, 84, "#0d0c2c")}
+    </svg>`.replace(/2\.500/g, "2.5");
+}
+function roma() {
+  const d = dadi(41), fiume = 188;
+  let stelle = "", archi = "", case_ = "", riflessi = "";
+  for (let i = 0; i < 34; i++) stelle += punto(d() * 640, d() * 90, 0.7 + d() * 0.7, "#fff4db", 0.3 + d() * 0.6);
+  for (const [y, tinta, m] of [[150, "#4a3268", 26], [164, "#36285c", 24]]) for (let i = 0; i < m; i++) {
+    const w = 640 / m, x = i * w, h = 20 + d() * 26;
+    case_ += `<path d="M${n(x)} ${fiume}V${n(y - h * 0.4)}h${n(w + 1)}V${fiume}Z" fill="${tinta}"/>`;
+    for (let k = 0; k < 5; k++) if (d() < 0.7) case_ += `<rect x="${n(x + 3 + k % 3 * 7)}" y="${n(y - h * 0.4 + 6 + (k > 2 ? 11 : 0))}" width="2.6" height="4.4" fill="${d() < 0.75 ? "#ffd48a" : "#ffb877"}"/>`;
+  }
+  const cx = 492, L = 104, base = 176;
+  const cima = (x) => {
+    const t = (x - cx) / L;
+    return t < 0.1 ? 86 : t < 0.28 ? 92 + 24 * (t - 0.1) / 0.18 : t < 0.45 ? 116 : 116 + 12 * (t - 0.45);
+  };
+  let profilo2 = `M${cx - L} ${base}`;
+  for (let i = 0; i <= 40; i++) {
+    const x = cx - L + i / 40 * 2 * L;
+    profilo2 += `L${n(x)} ${n(cima(x) + 7 * ((x - cx) / L) ** 2)}`;
+  }
+  profilo2 += `L${cx + L} ${base}Q${cx} ${base + 11} ${cx - L} ${base}Z`;
+  for (let r = 0; r < 4; r++) for (let i = 0; i < 19; i++) {
+    const a = (i + 0.5) / 19 * PI5, x = cx - cos5(a) * (L - 4), largo = 7.6 * sin5(a) + 1.2, y = 160 - r * 21 + 7 * sin5(a) - 1, alto = r === 3 ? 6 : 12.5;
+    if (y - alto < cima(x) + 5) continue;
+    archi += r === 3 ? `<rect x="${n(x - largo * 0.22)}" y="${n(y - 6)}" width="${n(largo * 0.44)}" height="6" fill="#ffd992"/>` : `<path d="M${n(x - largo / 2)} ${n(y)}v${n(-alto + largo / 2)}a${n(largo / 2)} ${n(largo / 2)} 0 0 1 ${n(largo)} 0v${n(alto - largo / 2)}z" fill="${["#fff0c0", "#ffdf98", "#ffcf7e"][r]}"/>`;
+  }
+  const cornici = [0, 1, 2].map((r) => `<path d="M${cx - L + 3} ${n(164 - r * 21)}Q${cx} ${n(178 - r * 21)} ${r === 2 ? cx + L * 0.4 : cx + L - 3} ${n(r === 2 ? 133 : 164 - r * 21)}" stroke="#ffd18a" stroke-width="1.3" fill="none" opacity=".55"/>`).join("");
+  const sx = 178;
+  let costole = "", colonne = "";
+  for (let i = -3; i <= 3; i++) costole += `<path d="M${sx + i * 13.5} 104Q${sx + i * 12.5} 62 ${sx + i * 1.8} 52" stroke="#ffdf9f" stroke-width="1.2" fill="none" opacity=".75"/>`;
+  for (let i = 0; i < 9; i++) colonne += `<rect x="${n(sx - 42 + i * 9.8)}" y="107" width="4.6" height="17" rx="2" fill="#ffe2a2"/>`;
+  const piccola = (x) => `<path d="M${x - 13} 131C${x - 13} 112 ${x + 13} 112 ${x + 13} 131Z" fill="#a8785e"/><rect x="${x - 14}" y="131" width="28" height="10" fill="#8a5f5c"/><rect x="${x - 1.2}" y="109" width="2.4" height="8" fill="#ffdf9f"/>` + [-8, 0, 8].map((k) => `<rect x="${x + k - 1.4}" y="133" width="2.8" height="6" fill="#ffe2a2"/>`).join("");
+  let facciata = "";
+  for (let i = 0; i < 13; i++) facciata += `<rect x="${n(sx - 72 + i * 11.4)}" y="150" width="5.6" height="${i % 3 === 1 ? 24 : 15}" rx="1.500" fill="#ffd98f"/>`.replace("1.500", "1.5");
+  const pietro = `<path d="M${sx - 45} 104C${sx - 45} 66 ${sx - 20} 52 ${sx} 51C${sx + 20} 52 ${sx + 45} 66 ${sx + 45} 104Z" fill="#b28063"/>${costole}
+        <rect x="${sx - 6}" y="37" width="12" height="15" fill="#c9946b"/><path d="M${sx - 7} 37Q${sx} 25 ${sx + 7} 37Z" fill="#c9946b"/><path d="M${sx} 29V17M${sx - 4} 21.500h8" stroke="#ffe9ba" stroke-width="1.8"/><rect x="${sx - 2.5}" y="40" width="5" height="9" fill="#fff0c0"/>
+        <rect x="${sx - 47}" y="103" width="94" height="24" fill="#8d6260"/><rect x="${sx - 49}" y="101" width="98" height="4" fill="#ffd18a"/>${colonne}${piccola(sx - 66)}${piccola(sx + 66)}
+        <rect x="${sx - 82}" y="140" width="164" height="40" fill="#94675f"/><rect x="${sx - 85}" y="137" width="170" height="5" fill="#ffd18a"/><path d="M${sx - 26} 142L${sx} 131L${sx + 26} 142Z" fill="#b28063" stroke="#ffd18a" stroke-width="1.2"/>${facciata}`.replace(/21\.500/g, "21.5");
+  let ponte = "", lampioni = "";
+  const y0 = 184, y1 = 214;
+  ponte = `<path d="M-4 ${y0}H644V${y1}H-4Z" fill="#6d4660"/><path d="M-4 ${y0}H644" stroke="#ffd18a" stroke-width="2.4"/>`;
+  for (let i = 0; i < 6; i++) {
+    const x = 54 + i * 106;
+    ponte += `<path d="M${x - 40} ${y1 + 1}A40 24 0 0 1 ${x + 40} ${y1 + 1}Z" fill="#1c1746"/><path d="M${x - 40} ${y1}A40 24 0 0 1 ${x + 40} ${y1}" stroke="#ffc67c" stroke-width="1.6" fill="none"/>`;
+  }
+  for (let i = 0; i < 13; i++) {
+    const x = 1 + i * 53;
+    lampioni += `<path d="M${x} ${y0}v-13" stroke="#3a2650" stroke-width="1.8"/><circle cx="${x}" cy="${y0 - 15}" r="9" fill="url(#rm-lume)"/>${punto(x, y0 - 15, 2.2, "#fff3cf")}`;
+  }
+  for (let i = 0; i < 13; i++) for (let k = 0; k < 7; k++) riflessi += `<path d="M${n(1 + i * 53 - 5 + 5 * sin5(k * 2 + i))} ${n(y1 + 7 + k * 5)}h${n(10 - k * 0.7)}" stroke="#ffcf82" stroke-width="1.8" stroke-linecap="round" opacity="${n(0.75 - k * 0.09)}"/>`;
+  return `<svg viewBox="0 0 640 250" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Roma di notte, con San Pietro e il Colosseo illuminati">
+        <defs><linearGradient id="rm-cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10123c"/><stop offset=".6" stop-color="#43286a"/><stop offset="1" stop-color="#c26a68"/></linearGradient>
+        <linearGradient id="rm-pietra" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5735f"/><stop offset="1" stop-color="#c98c62"/></linearGradient>
+        <radialGradient id="rm-lume"><stop offset="0" stop-color="#ffe0a0" stop-opacity=".9"/><stop offset="1" stop-color="#ffb870" stop-opacity="0"/></radialGradient>
+        <radialGradient id="rm-aura"><stop offset="0" stop-color="#ffc27a" stop-opacity=".5"/><stop offset="1" stop-color="#ff9a7a" stop-opacity="0"/></radialGradient></defs>
+        <rect width="640" height="200" fill="url(#rm-cielo)"/>${stelle}
+        <path d="M338 58a17 17 0 1 0 12 26a14 14 0 0 1-12-26z" fill="#fff0c8"/>
+        <ellipse cx="${sx}" cy="120" rx="150" ry="100" fill="url(#rm-aura)"/><ellipse cx="${cx}" cy="140" rx="165" ry="95" fill="url(#rm-aura)"/>
+        ${case_}${pietro}<path d="${profilo2}" fill="url(#rm-pietra)"/>${cornici}${archi}
+        ${pino(336, 186, 58, "#1d1743")}${pino(372, 186, 44, "#1d1743")}${pino(50, 186, 52, "#1d1743")}${pino(618, 186, 48, "#1d1743")}
+        ${ponte}${lampioni}<rect y="${y1}" width="640" height="40" fill="#1c1746"/>${riflessi}
+    </svg>`.replace(/2\.500/g, "2.5");
+}
+var divisorio = `<svg viewBox="0 0 220 26" width="220" height="26" aria-hidden="true"><path d="M4 13H78M142 13H216" stroke="#c9924f" stroke-width="1.2"/><path d="M114 3.500a10 10 0 1 0 5 15.500a8.2 8.2 0 0 1-5-15.500z" fill="#c9924f"/><path d="M90 8l1.500 3.500 3.500 1.500-3.500 1.500L90 18l-1.500-3.500L85 13l3.500-1.500zM131 8l1.500 3.500 3.500 1.500-3.500 1.500L131 18l-1.500-3.500L126 13l3.500-1.500z" fill="#c9924f"/></svg>`.replace(/(\d)\.500/g, "$1.5").replace(/8\.200/g, "8.2");
+
 // src/parigi.js
 var NATALE = Date.parse("2026-12-25T00:00:00+01:00");
 var CAPODANNO = Date.parse("2027-01-01T00:00:00+01:00");
 var DURATA = 60;
 var CHIAVE = "per-anna:parigi-v1";
-var { min: min5, max: max5, PI: PI5 } = Math;
+var { min: min5, max: max5, PI: PI6 } = Math;
 var morbido3 = (x) => {
   x = min5(1, max5(0, x));
   return x * x * (3 - 2 * x);
 };
-var due = (n) => String(n).padStart(2, "0");
+var due = (n2) => String(n2).padStart(2, "0");
 function avvia(root, messaggi, { prova = "", memoria = true, rileggi, cuoriFinti = false } = {}) {
   const $ = (s) => root.querySelector(s);
   const fine = new AbortController(), ascolta = { signal: fine.signal };
@@ -2221,7 +2344,7 @@ function avvia(root, messaggi, { prova = "", memoria = true, rileggi, cuoriFinti
   const scarto = inizio ? inizio - 6e3 - Date.now() : 0;
   const adesso = () => Date.now() + scarto;
   if (prova) memoria = false;
-  let salvato = { trovate: [], natale: false, fuochi: false, cuori: [], inAttesa: [] };
+  let salvato = { trovate: [], natale: false, fuochi: false, cuori: [], inAttesa: [], risposte: [] };
   if (memoria) try {
     salvato = { ...salvato, ...JSON.parse(localStorage.getItem(CHIAVE) || "{}") };
   } catch {
@@ -2266,9 +2389,9 @@ function avvia(root, messaggi, { prova = "", memoria = true, rileggi, cuoriFinti
     return false;
   }
   function contatore() {
-    const n = salvato.trovate.length;
-    $(".trovate b").textContent = `${n} di ${lettere.length}`;
-    $(".trovate").setAttribute("aria-label", `Letterine trovate: ${n} di ${lettere.length}. Apri per rileggerle`);
+    const n2 = salvato.trovate.length;
+    $(".trovate b").textContent = `${n2} di ${lettere.length}`;
+    $(".trovate").setAttribute("aria-label", `Letterine trovate: ${n2} di ${lettere.length}. Apri per rileggerle`);
   }
   const archivio = (/^https:\/\/[\w.-]+\.(firebasedatabase\.app|firebaseio\.com)/.exec((messaggi.cuori || "").trim()) || [""])[0];
   if (messaggi.cuori?.trim() && !archivio) console.warn("Cuori: l'indirizzo in messaggi.js non sembra quello di un Realtime Database");
@@ -2308,12 +2431,100 @@ function avvia(root, messaggi, { prova = "", memoria = true, rileggi, cuoriFinti
   }, ascolta);
   window.addEventListener("online", smaltisci, ascolta);
   smaltisci();
+  const bozze = {};
+  let scrive = false;
+  const esito = (testo) => {
+    $(".esito").textContent = testo;
+    if (testo) $(".esito").scrollIntoView({ block: "nearest" });
+  };
+  function mostraScritti() {
+    const mie = salvato.risposte.filter((r) => r.lettera === cuoreOra);
+    $(".scritti").replaceChildren(...mie.map((r) => {
+      const p2 = document.createElement("p");
+      p2.textContent = r.testo;
+      return p2;
+    }));
+    mostra(".scritti", Boolean(mie.length) && !scrive);
+  }
+  function scrivi(si) {
+    scrive = si;
+    $(".lettura").classList.toggle("scrive", si);
+    mostra(".risposta", si);
+    $(".foglio h2").textContent = si ? "Rispondi" : "Per Anna";
+    mostraScritti();
+    $(".foglio").scrollTop = 0;
+    if (si) {
+      esito("");
+      $(".risposta textarea").value = bozze[cuoreOra] || "";
+      $(".risposta textarea").focus({ preventScroll: true });
+    } else $(".rispondi").focus({ preventScroll: true });
+  }
+  async function mandaRisposta(r) {
+    const risposta = await fetch(`${archivio}/risposte/${r.id}.json`, {
+      method: "PUT",
+      keepalive: true,
+      body: JSON.stringify({ lettera: testoCuore(r.lettera).slice(0, 190), testo: r.testo, quando: r.quando })
+    });
+    if (!risposta.ok) throw new Error(`risposta ${risposta.status}`);
+    r.partita = true;
+    salva();
+  }
+  const smaltisciRisposte = () => {
+    if (archivio && !prova) salvato.risposte.filter((r) => !r.partita).forEach((r) => mandaRisposta(r).catch(() => {
+    }));
+  };
+  window.addEventListener("online", smaltisciRisposte, ascolta);
+  smaltisciRisposte();
+  $(".rispondi").addEventListener("click", () => scrivi(true), ascolta);
+  $(".annulla").addEventListener("click", () => scrivi(false), ascolta);
+  $(".risposta textarea").addEventListener("input", (e) => {
+    bozze[cuoreOra] = e.target.value;
+    esito("");
+  }, ascolta);
+  $(".risposta").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const testo = $(".risposta textarea").value.trim(), lettera = cuoreOra;
+    if (!testo) {
+      esito("Scrivi almeno una parola");
+      return $(".risposta textarea").focus();
+    }
+    const quando = (/* @__PURE__ */ new Date()).toLocaleString("it-IT", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+    const r = { id: `${lettera}-${Date.now().toString(36)}`, lettera, testo, quando, partita: false };
+    salvato.risposte.push(r);
+    salva();
+    delete bozze[lettera];
+    scrivi(false);
+    if (cuoriFinti || prova) return esito("Prova: qui il messaggio non viene inviato");
+    esito("Sta partendo…");
+    let parole = "Inviato 💌";
+    try {
+      await mandaRisposta(r);
+    } catch (errore) {
+      console.warn("Risposta non ancora arrivata:", errore.message);
+      parole = "Non è ancora partito: riprovo quando riapri il sito";
+    }
+    if (cuoreOra === lettera) esito(parole);
+  }, ascolta);
   let leggendo = false, dopo = null, fuocoPrima = null;
-  function leggi({ titolo, testo, piede = "", lunga = false, cuore = null }, allaFine) {
+  function vesti(festa) {
+    $(".lettura").classList.toggle("festa", festa);
+    for (const [dove, disegno2] of [[".testata", napoli], [".fregio", () => divisorio], [".veduta", roma]]) {
+      const e = mostra(dove, festa);
+      if (festa && !e.firstChild) e.innerHTML = disegno2();
+    }
+  }
+  function leggi({ titolo, testo, piede = "", lunga = false, cuore = null, festa = false }, allaFine) {
+    vesti(festa);
     cuoreOra = conCuori ? cuore : null;
     mostra(".cuore", Boolean(cuoreOra));
     mostra(".nota", Boolean(cuoreOra));
     dipingiCuore();
+    scrive = false;
+    $(".lettura").classList.remove("scrive");
+    mostra(".risposta", false);
+    esito("");
+    mostra(".rispondi", Boolean(cuoreOra) && Boolean(messaggi.risposte));
+    mostraScritti();
     leggendo = true;
     dopo = allaFine || null;
     fuocoPrima = root.ownerDocument.activeElement;
@@ -2322,7 +2533,15 @@ function avvia(root, messaggi, { prova = "", memoria = true, rileggi, cuoriFinti
     $(".foglio h2").textContent = titolo;
     $(".foglio .testo").replaceChildren(...testo.trim().split(/\n\s*\n/).map((b) => {
       const p2 = document.createElement("p");
-      p2.textContent = b.trim();
+      for (const pezzo of b.trim().split(/(«[^»]+»)/)) {
+        if (!pezzo.startsWith("«")) {
+          p2.append(pezzo);
+          continue;
+        }
+        const q = document.createElement("q");
+        q.textContent = pezzo;
+        p2.append(q);
+      }
       return p2;
     }));
     $(".foglio small").textContent = piede;
@@ -2348,7 +2567,7 @@ function avvia(root, messaggi, { prova = "", memoria = true, rileggi, cuoriFinti
   }
   $(".chiudi").addEventListener("click", chiudi, ascolta);
   $(".lettura").addEventListener("click", (e) => {
-    if (e.target === e.currentTarget && $(".lettura").classList.contains("aperta")) chiudi();
+    if (e.target === e.currentTarget && !scrive && $(".lettura").classList.contains("aperta")) chiudi();
   }, ascolta);
   function letterina(i) {
     const nuova = !salvato.trovate.includes(i);
@@ -2392,8 +2611,8 @@ function avvia(root, messaggi, { prova = "", memoria = true, rileggi, cuoriFinti
     if (adesso() >= NATALE && salvato.natale) riga("La lettera di Babbo Natale", () => letteraBabbo(), "natale");
     if (adesso() >= CAPODANNO && salvato.fuochi) riga("La letterina del 31", () => letteraCapodanno(), "capodanno");
     salvato.trovate.forEach((i) => riga(lettere[i], () => letterina(i), `letterina-${due(i + 1)}`));
-    const n = lettere.length - salvato.trovate.length;
-    if (n) riga(n === 1 ? "Una è ancora nascosta sulla torre" : `${n} sono ancora nascoste sulla torre`);
+    const n2 = lettere.length - salvato.trovate.length;
+    if (n2) riga(n2 === 1 ? "Una è ancora nascosta sulla torre" : `${n2} sono ancora nascoste sulla torre`);
     mostra(".raccolta");
     $(".raccolta .indietro").focus({ preventScroll: true });
   }
@@ -2404,7 +2623,8 @@ function avvia(root, messaggi, { prova = "", memoria = true, rileggi, cuoriFinti
   }, ascolta);
   root.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
-    if (leggendo) chiudi();
+    if (scrive) scrivi(false);
+    else if (leggendo) chiudi();
     else mostra(".raccolta", false);
   }, ascolta);
   let spegniAvviso;
@@ -2443,7 +2663,7 @@ function avvia(root, messaggi, { prova = "", memoria = true, rileggi, cuoriFinti
     const { oggetto: o, giro } = parigi.lettere[i];
     prima = { ...meta };
     let g = giro + 0.22;
-    g += Math.round((vista.az - g) / (2 * PI5)) * 2 * PI5;
+    g += Math.round((vista.az - g) / (2 * PI6)) * 2 * PI6;
     Object.assign(meta, { az: g, el: 0.02, d: 17, y: o.position.y });
     blocco = true;
     velAz = 0;
@@ -2543,7 +2763,7 @@ function avvia(root, messaggi, { prova = "", memoria = true, rileggi, cuoriFinti
     }, ascolta);
   }
   function avvicina(f, y) {
-    const r = canvas.getBoundingClientRect(), ny = 1 - 2 * (y - r.top) / r.height, h = Math.tan(camera.fov * PI5 / 360);
+    const r = canvas.getBoundingClientRect(), ny = 1 - 2 * (y - r.top) / r.height, h = Math.tan(camera.fov * PI6 / 360);
     const d = min5(70, max5(DMIN, meta.d * f));
     meta.y += ny * h * (meta.d - d);
     meta.d = d;
@@ -2694,7 +2914,7 @@ function avvia(root, messaggi, { prova = "", memoria = true, rileggi, cuoriFinti
     }
     salvato.fuochi = true;
     salva();
-    leggi({ titolo: "Per Anna", testo: (testo || "").trim() || "Buon anno, Anna 💕", cuore: "capodanno", lunga: true, piede: "La letterina del 31" }, allaFine);
+    leggi({ titolo: "Per Anna", testo: (testo || "").trim() || "Buon anno, Anna 💕", cuore: "capodanno", lunga: true, festa: true, piede: "La letterina del 31" }, allaFine);
   }
   $(".ultima").addEventListener("click", () => {
     if (leggendo) return;
@@ -2718,10 +2938,10 @@ function avvia(root, messaggi, { prova = "", memoria = true, rileggi, cuoriFinti
   }, ascolta);
   let apertaDa = performance.now(), pronto = false;
   function orologio() {
-    const n = conto("natale", NATALE), c = conto("capodanno", CAPODANNO);
+    const n2 = conto("natale", NATALE), c = conto("capodanno", CAPODANNO);
     const libera = pronto && !leggendo && !blocco && performance.now() - apertaDa > 2200;
     if (c && !salvato.fuochi && !spettacolo && libera) partonoFuochi();
-    else if (n && CAPODANNO - adesso() > 9e4 && !natalePartito && !salvato.natale && libera) arrivaBabbo();
+    else if (n2 && CAPODANNO - adesso() > 9e4 && !natalePartito && !salvato.natale && libera) arrivaBabbo();
   }
   function spettacoloAvanza(dt) {
     const s = spettacolo;
@@ -2752,7 +2972,7 @@ function avvia(root, messaggi, { prova = "", memoria = true, rileggi, cuoriFinti
     renderer.setSize(largo, alto, false);
     camera.aspect = largo / alto;
     camera.updateProjectionMatrix();
-    const s = alto * dpr / (2 * Math.tan(camera.fov * PI5 / 360));
+    const s = alto * dpr / (2 * Math.tan(camera.fov * PI6 / 360));
     parigi.scala(s);
     fuochi.scala(s);
     misuraPacco();
@@ -2769,7 +2989,7 @@ function avvia(root, messaggi, { prova = "", memoria = true, rileggi, cuoriFinti
       if (spettacolo && !calmo && ora - fermoDa > 5 && spettacolo.t < DURATA) meta.az += dt * 0.018;
     }
     const k = calmo ? 1 : 1 - Math.exp(-dt * (blocco ? 4.2 : 9));
-    for (const n of ["az", "el", "d", "y"]) vista[n] += (meta[n] - vista[n]) * k;
+    for (const n2 of ["az", "el", "d", "y"]) vista[n2] += (meta[n2] - vista[n2]) * k;
     const r = vista.d * Math.cos(vista.el);
     const suolo = 0.8 + 5.2 * morbido3((r - 20) / 6);
     camera.position.set(Math.sin(vista.az) * r, max5(suolo, vista.y + vista.d * Math.sin(vista.el)), Math.cos(vista.az) * r);
@@ -2816,8 +3036,6 @@ function avvia(root, messaggi, { prova = "", memoria = true, rileggi, cuoriFinti
     mostraTutto(dt);
   }
   const attesa = (ms) => new Promise((r) => setTimeout(r, ms));
-  // Tutto quello che bloccherebbe l'animazione si fa qui, prima di mostrare la torre:
-  // la torre, Babbo Natale e il pacco si compilano e si disegnano una volta a tela nascosta.
   async function scalda() {
     const basta = () => pronto || !vivo;
     await attesa(30);
@@ -2906,10 +3124,10 @@ function avvia(root, messaggi, { prova = "", memoria = true, rileggi, cuoriFinti
         cancelAnimationFrame(frame);
         clearInterval(battito);
       },
-      passo(dt, n = 1) {
-        for (let i = 0; i < n; i++) {
+      passo(dt, n2 = 1) {
+        for (let i = 0; i < n2; i++) {
           passo(dt);
-          if (pacco?.attivo && i < n - 1) pacco.aggiorna(dt);
+          if (pacco?.attivo && i < n2 - 1) pacco.aggiorna(dt);
         }
         mostraTutto(dt);
       },
